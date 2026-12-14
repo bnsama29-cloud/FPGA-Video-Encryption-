@@ -1241,6 +1241,7 @@ over every paper-2 step.
 | 2026-11-23 | N15, N6x ideal | `experiments/neuro_margin.py` (single-packet distinguisher by rounds at N8's per-packet budgets); N6 view `ideal` (fresh uniform permutation per packet window, V2 otherwise) and config `N_bins8_ideal` (Kaggle `STEPS=n6x N6X_CONFIGS=N_bins8_ideal`) |
 | 2026-11-23 | N16 | `experiments/neuro_tvla_sim.py`: simulated first-order TVLA (HW + HD per register, no glitches) of `nv_ascon_round_dom` against `nv_ascon_round_reg`; measured traces and a glitch-aware check (PROLEAD) remain open |
 | 2026-12-14 | N4b (TCSVT review) | chance level (`random` view), `ideal` relabelling for every sensor size, top-partner linker with analytic chance and neighbour availability (ceiling of any within-packet attack); TESTING bug #85. The attacker sees addresses only as labels, so plain, V2, shuffle and ideal must agree up to tie-breaking: N4b measures V2's timing leak, not a Feistel weakness |
+| 2026-12-14 | N12 orderfree (TCSVT review) | `neuro_reid.py --recipe orderfree`: per-packet set features without address values (`set_input`) and a Deep Sets + temporal-conv network (`OrderFreeNet`); the permutation-invariant attacker a reviewer asks for. Kaggle: `STEPS=n12 N12_ARGS='--recipe orderfree --views V2 V3 "counts only"'` |
 
 ---
 

@@ -5,6 +5,7 @@ Usage (Kaggle GPU):
     python experiments/neuro_reid.py --data <eventreid root> [--views ...] [--seeds 0 1 2] [--workers 4]
     python experiments/neuro_reid.py --dataset dvsgesture --data <dvsgesture root> --recipe strong
     python experiments/neuro_reid.py ... --recipe strong        the published recipe (below), not the 22 Nov one
+    python experiments/neuro_reid.py ... --recipe orderfree     an attacker that never uses addresses (14 Dec)
 
 Question: can an attacker without the key still tell who is in the stream? Ahmad et al. (ICCV 2023, Tables 3-4) and
 AnonyNoise (WACV 2025, Tables 1-2) answer it for their schemes with rank-1 accuracy and mAP of a ResNet-50 re-id
@@ -31,6 +32,11 @@ Protocol (fixed before the run; "basic" 22 Nov 2026, "strong" and DVS Gesture 23
     (128 x 128), 40 epochs, 20 frames per recording. A first strong version that added the batch-hard triplet loss
     of both papers (AdamW 1e-3, float16) collapsed to one embedding on Event-ReId, and a Bag-of-Tricks variant
     (BNNeck, Adam 3.5e-4) trained worse than cross-entropy alone on a synthetic check; both were dropped (bug #82).
+  * orderfree (14 Dec 2026, TCSVT review): per 1024 µs packet, each distinct address becomes a feature tuple (events,
+    ON fraction, first / last time, span, packet size) with no address value in it (set_input); a Deep Sets network
+    pools them per packet (mean + max), a 1-D convolution runs over the packets, and mean + max pooling over time gives
+    a 512-d embedding (OrderFreeNet). It is the strongest attacker that uses what V2 provably leaves: everything but
+    where. AdamW 1e-3, cosine, batch 64, 40 epochs.
   * Evaluation: cosine distance; rank-1 and mAP over the test identities; mean and Student-t 95 % interval over
     --seeds. Rows per view: (ii) network trained on that view's training samples (the attacker who holds ciphertext
     of other people) and (i) the clear-trained network applied to the view. "clear" is what the key holder gets,
@@ -59,7 +65,12 @@ RECIPES = {
     # the recording (needs --e2vid-repo / --e2vid-ckpt), one grey channel, then the same ResNet-50 (23 Nov)
     "e2vid": {"bins": 1, "down": {"eventreid": 2, "dvsgesture": 1, "synthetic": 2}, "epochs": 40, "lr": 1e-4,
               "per_file": 20, "input": "e2vid"},
+    # order-free attacker (14 Dec, TCSVT review R3): ignores addresses entirely; see set_input() and OrderFreeNet
+    "orderfree": {"bins": 1, "down": {"eventreid": 1, "dvsgesture": 1, "synthetic": 1}, "epochs": 40, "lr": 1e-3,
+                  "per_file": 20, "input": "orderfree"},
 }
+SET_T, SET_K, SET_P = 1024, 64, 256        # packet length (µs), addresses kept per packet, packets kept per sample
+SET_F = 7                                  # valid flag + 6 features per address (set_input)
 
 
 def split_persons(persons, n_train=22, seed=0):
@@ -84,6 +95,46 @@ def frame_input(ev, geom, lo, hi, down=DOWN, bins=1):
         np.add.at(x, (ch, np.minimum(e["y"] // down, h - 1), np.minimum(e["x"] // down, w - 1)), 1)
         x /= x.max()
     return x
+
+
+def set_input(v, lo, hi, t0, T=SET_T, kmax=SET_K, pmax=SET_P):
+    """Order-free attacker input: (pmax, kmax, SET_F) float32 of the events of v in [lo, hi).
+
+    Packets are the encryptor's T-µs windows counted from the recording start t0. Inside a packet an address is only
+    a label (V2/V3 draw new tables every packet), so each distinct address becomes a feature tuple that does not
+    depend on what the address is: [valid, log1p(events), ON fraction, first / T, last / T, (last - first) / T,
+    log1p(events in the packet)]. The kmax busiest addresses of a packet are kept (ties: by the other features), and at
+    most pmax packets, evenly spread over the window. Any relabelling of addresses inside a packet leaves the
+    output unchanged, so the network that reads it cannot use positions at all.
+    """
+    out = np.zeros((pmax, kmax, SET_F), np.float32)
+    m = (v["t"] >= lo) & (v["t"] < hi)
+    e = v[m]
+    if not len(e):
+        return out
+    k = (e["t"].astype(np.int64) - int(t0)) // T
+    pk = np.unique(k)
+    if len(pk) > pmax:
+        pk = pk[np.linspace(0, len(pk) - 1, pmax).round().astype(int)]
+    for row, kk in enumerate(pk):
+        q = e[k == kk]
+        off = (q["t"].astype(np.int64) - int(t0) - int(kk) * T) / T
+        addr = q["y"].astype(np.int64) * 65536 + q["x"].astype(np.int64)
+        u, inv = np.unique(addr, return_inverse=True)
+        inv = inv.reshape(-1)
+        n = np.bincount(inv, minlength=len(u)).astype(np.float64)
+        on = np.bincount(inv, weights=(q["p"] > 0).astype(np.float64), minlength=len(u)) / n
+        first = np.full(len(u), np.inf)
+        last = np.full(len(u), -np.inf)
+        np.minimum.at(first, inv, off)
+        np.maximum.at(last, inv, off)
+        f = np.stack([np.ones(len(u)), np.log1p(n), on, first, last, last - first,
+                      np.full(len(u), np.log1p(len(q)))], 1)
+        # busiest first, then earliest, then the remaining features: the kept set depends on features only, so
+        # truncation to kmax cannot depend on the address values (addresses tied on every feature are equivalent)
+        order = np.lexsort((f[:, 5], f[:, 2], f[:, 4], f[:, 3], -f[:, 1]))[:kmax]
+        out[row, :len(order)] = f[order]
+    return out
 
 
 def frame_times(roi, ev, per_file):
@@ -113,8 +164,16 @@ def apply_view(ev, geom, view, key):
 
 
 def _frames_one(job):
-    ev, geom, view, key, roi, per_file, whole, down, bins = job
+    ev, geom, view, key, roi, per_file, whole, down, bins = job[:9]
+    orderfree = len(job) > 9 and job[9]
     v = apply_view(ev, geom, view, key)
+    if orderfree:
+        t0 = int(ev["t"][0]) if len(ev) else 0
+        if whole:
+            hi = float(ev["t"].max()) + 1 if len(ev) else 1.0
+            return set_input(v, 0, hi, t0)[None].astype(np.float16)
+        return np.stack([set_input(v, s, s + FRAME_US, t0)
+                         for s in frame_times(roi, ev, per_file)]).astype(np.float16)
     if whole:                                         # one sample = the whole recording (DVS Gesture)
         hi = float(ev["t"].max()) + 1 if len(ev) else 1.0
         return frame_input(v, geom, 0, hi, down, bins)[None].astype(np.float16)
@@ -153,7 +212,7 @@ def e2vid_frames(rec_ev, geom, starts, recon, down, whole=False):
     return np.stack(out).astype(np.float16)
 
 
-def view_frames(recs, view, per_file, workers, whole=False, down=DOWN, bins=1, recon=None):
+def view_frames(recs, view, per_file, workers, whole=False, down=DOWN, bins=1, recon=None, orderfree=False):
     """Frames (n, 2 bins, h, w) of every recording under `view`, and the recording index of each frame."""
     if recon is not None:                             # GPU network: sequential, in this process
         out = []
@@ -163,7 +222,8 @@ def view_frames(recs, view, per_file, workers, whole=False, down=DOWN, bins=1, r
             out.append(e2vid_frames(v, r["geom"], starts, recon, down, whole))
         idx = np.concatenate([np.full(len(f), i) for i, f in enumerate(out)])
         return np.concatenate(out), idx
-    jobs = [(r["ev"], r["geom"], view, i, r["roi"], per_file, whole, down, bins) for i, r in enumerate(recs)]
+    jobs = [(r["ev"], r["geom"], view, i, r["roi"], per_file, whole, down, bins, orderfree)
+            for i, r in enumerate(recs)]
     if workers > 1 and len(jobs) >= 8:
         with ProcessPoolExecutor(workers, mp_context=mp.get_context("forkserver")) as ex:
             out = list(ex.map(_frames_one, jobs))
@@ -225,8 +285,58 @@ def check_embedding(e, what):
         raise SystemExit(f"{what}: every sample has the same embedding (training collapsed)")
 
 
+def orderfree_net(torch, classes):
+    """Deep Sets over the addresses of each packet (mean + max pooling with the valid mask), then a 1-D convolution
+    over packets and mean + max pooling over time: a 512-d embedding that cannot depend on address values."""
+    nn = torch.nn
+
+    class OrderFreeNet(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.phi = nn.Sequential(nn.Linear(SET_F - 1, 64), nn.ReLU(), nn.Linear(64, 128), nn.ReLU())
+            self.time = nn.Sequential(nn.Conv1d(256, 256, 3, padding=1), nn.ReLU(),
+                                      nn.Conv1d(256, 256, 3, padding=1), nn.ReLU())
+            self.fc = nn.Linear(512, classes)
+
+        def embed(self, x):                                   # x: (B, P, K, SET_F)
+            valid = x[..., :1]
+            h = self.phi(x[..., 1:]) * valid
+            n = valid.sum(2).clamp(min=1)
+            pooled = torch.cat([h.sum(2) / n, (h - 1e4 * (1 - valid)).amax(2).clamp(min=0)], -1)   # (B, P, 256)
+            z = self.time(pooled.transpose(1, 2))             # (B, 256, P)
+            return torch.cat([z.mean(2), z.amax(2)], 1)
+
+        def forward(self, x):
+            return self.fc(self.embed(x))
+    return OrderFreeNet()
+
+
+def train_orderfree(torch, X, y, classes, epochs, seed, dev, bs=64, lr=1e-3):
+    """Cross-entropy, AdamW with cosine decay, float32, shuffled mini-batches; returns the trained OrderFreeNet."""
+    torch.manual_seed(seed)
+    m = orderfree_net(torch, classes).to(dev)
+    opt = torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=1e-4)
+    steps = max(1, epochs * -(-len(X) // bs))
+    sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
+    rng = np.random.default_rng(seed)
+    yt = torch.as_tensor(np.asarray(y), dtype=torch.long)
+    m.train()
+    for _ in range(epochs):
+        for i in np.array_split(rng.permutation(len(X)), -(-len(X) // bs)):
+            xb = torch.from_numpy(X[i].astype(np.float32)).to(dev)
+            loss = torch.nn.functional.cross_entropy(m(xb), yt[i].to(dev))
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            sch.step()
+    return m
+
+
 def train_net(torch, X, y, classes, epochs, seed, dev, bs=32, lr=1e-4, shift=4):
-    """ResNet-50 identity classifier, trained with N6's fit_eval (cross-entropy, AdamW, cosine decay, float32)."""
+    """ResNet-50 identity classifier, trained with N6's fit_eval (cross-entropy, AdamW, cosine decay, float32).
+    Set inputs (4-D: samples, packets, addresses, features) train the order-free network instead."""
+    if X.ndim == 4 and X.shape[-1] == SET_F:
+        return train_orderfree(torch, X, y, classes, epochs, seed, dev, lr=lr)
     X = X.astype(np.float32)                   # frames are kept as float16 (memory); the network trains in float32
     m, _ = N6.fit_eval(torch, X, y, X[:1], y[:1], classes, epochs, seed, dev, bs=bs, arch="resnet50", shift=shift,
                        lr=lr)
@@ -236,8 +346,9 @@ def train_net(torch, X, y, classes, epochs, seed, dev, bs=32, lr=1e-4, shift=4):
 def embed(torch, m, X, dev):
     """Embedding of every sample: the 2048-d pooled feature."""
     m.eval()
+    f = m.embed if hasattr(m, "embed") else (lambda x: features(m, x))
     with torch.no_grad():
-        out = torch.cat([features(m, torch.from_numpy(X[i:i + 128].astype(np.float32)).to(dev)).cpu()
+        out = torch.cat([f(torch.from_numpy(X[i:i + 128].astype(np.float32)).to(dev)).cpu()
                          for i in range(0, len(X), 128)]).numpy()
     return out
 
@@ -314,7 +425,8 @@ def main():
         tr_ids, te_ids = split_persons(pid, a.train_persons if a.data else max(1, len(set(pid)) // 2), a.seed)
     lab = {p: i for i, p in enumerate(tr_ids)}
     res, t0 = {}, time.time()
-    X, idx = view_frames(recs, "clear", per_file, a.workers, whole, down, bins, recon)
+    orderfree = rec.get("input") == "orderfree"
+    X, idx = view_frames(recs, "clear", per_file, a.workers, whole, down, bins, recon, orderfree)
     tr = np.isin(pid[idx], tr_ids)
     ytr = np.array([lab[p] for p in pid[idx][tr]])
     te = ~tr
@@ -345,8 +457,13 @@ def main():
             unit = (f"{n_q} test frames (33.3 ms each, up to {per_file} per recording), cross-camera retrieval")
         md = [f"# N12 person re-identification on {name}", "",
               f"{len(recs)} recordings, identities {len(tr_ids)} train / {len(te_ids)} test; {unit}; chance rank-1 about "
-              f"{100 / max(1, len(te_ids)):.0f} %. Recipe {a.recipe}: ResNet-50 (ImageNet), input {X.shape[1]} x {h} x {w} "
-              f"({'E2VID image' if recon else f'{bins} time bin(s)'}, {down} x {down} blocks), cross-entropy, AdamW {lr:g} cosine, "
+              f"{100 / max(1, len(te_ids)):.0f} %. Recipe {a.recipe}: " + (
+                  f"order-free network (Deep Sets over the addresses of each {SET_T} µs packet, conv over packets; input "
+                  f"{X.shape[1]} packets x {h} addresses x {w} address features, positions never used), "
+                  if orderfree else
+                  f"ResNet-50 (ImageNet), input {X.shape[1]} x {h} x {w} "
+                  f"({'E2VID image' if recon else f'{bins} time bin(s)'}, {down} x {down} blocks), ") +
+              f"cross-entropy, AdamW {lr:g} cosine, "
               f"{epochs} epochs, seeds {a.seeds}; mean and 95 % interval in %.", "",
               C.table(["view", "rank-1, trained on the view", "mAP, trained on the view", "rank-1, clear-trained net",
                        "mAP, clear-trained net"], rows), "",
@@ -367,7 +484,7 @@ def main():
     report()                                  # written after every view: a run stopped at the time limit keeps
     #                                           every finished row
     for view in a.views:
-        V, vidx = view_frames(recs, view, per_file, a.workers, whole, down, bins, recon)
+        V, vidx = view_frames(recs, view, per_file, a.workers, whole, down, bins, recon, orderfree)
         assert (vidx == idx).all(), "frame order must not depend on the view"
         nets = [train_net(torch, V[tr], ytr, len(tr_ids), epochs, sd, dev, **fit) for sd in a.seeds]
         res[view] = {"cipher_trained": score(nets, V[te]), "clear_trained": score(clear_nets, V[te])}
