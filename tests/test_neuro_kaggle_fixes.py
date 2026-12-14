@@ -554,8 +554,10 @@ def test_n6_every_candidate_builds_on_its_dvs_input(monkeypatch):
     ev = C.synthetic_samples(1, seed=2)[0][0]
     for name, c in N6.CANDIDATES.items():
         x = N6.features_cfg(ev, g, c)
-        out = N6.cnn(torch, 11, x.shape[0], c["arch"])(torch.from_numpy(np.stack([x, x])))
-        assert out.shape == (2, 11), (name, x.shape, out.shape)
+        # windowed entries give (n_win, channels, h, w): fit_eval and evaluate feed every window as one sample
+        b = np.stack([x, x]) if x.ndim == 3 else np.concatenate([x, x])
+        out = N6.cnn(torch, 11, b.shape[1], c["arch"])(torch.from_numpy(b))
+        assert out.shape == (len(b), 11), (name, x.shape, out.shape)
         assert name in N6.ROUNDS, f"{name}: selection round not recorded"
 
 
