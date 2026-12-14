@@ -57,7 +57,7 @@ def test_n5_classifiers_run_when_labels_shared(tmp_path):
 def test_n4b_names_views_without_rows(tmp_path):
     _run(["experiments/neuro_adjacency_attack.py", "--quick", "--min-addr", "100000", "--out", str(tmp_path)])
     d = json.loads((tmp_path / "adjacency.json").read_text())
-    assert d["results"] == [] and len(d["skipped"]) == 3, d["skipped"]
+    assert d["results"] == [] and len(d["skipped"]) == 5, d["skipped"]
     assert "--min-addr" in (tmp_path / "adjacency.md").read_text()
 
 

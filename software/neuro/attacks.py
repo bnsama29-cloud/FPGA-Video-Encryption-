@@ -106,25 +106,23 @@ def time_surface(events, geom, tau_us=50_000.0):
 DENSE_MAX = 1500        # above this many addresses the graph is built sparse
 
 
-def adjacency_embed(events, dt_us=20, k=8, geom=None):
-    """N4b: k-NN co-activation graph over (permuted) addresses + 2-D Laplacian eigenmap.
+def coactivation_graph(events, dt_us=20, k=8):
+    """Co-activation edges over the (possibly permuted) addresses of one packet.
 
-    Returns (addresses (n, 2) int, embedding (n, 2) float). Pixels that fire within dt_us of each other are
-    linked; the embedding is the second and third eigenvectors of the normalised graph Laplacian.
+    Returns (addresses (n, 2) int, rows, cols): event i is linked to each of its k predecessors j with
+    t[i] - t[j] <= dt_us when they come from different pixels; rows/cols index the unique addresses and
+    repeat once per linked event pair (so summing them gives co-activation counts). Uses only what a keyless
+    observer sees: addresses as labels and timestamps, never the true positions.
     """
     ev = np.asarray(events)
     if len(ev) == 0:
-        return np.zeros((0, 2), int), np.zeros((0, 2))
+        return np.zeros((0, 2), int), np.zeros(0, np.int64), np.zeros(0, np.int64)
     addr = np.stack([ev["x"].astype(np.int64), ev["y"].astype(np.int64)], 1)
     uniq, inv = np.unique(addr, axis=0, return_inverse=True)
     inv = inv.reshape(-1)
-    n = len(uniq)
-    if n < 4:
-        return uniq, np.zeros((n, 2))
     order = np.argsort(ev["t"], kind="stable")
     t = ev["t"][order].astype(np.int64)
     a = inv[order]
-    # event i links to each of its k predecessors j with t[i] - t[j] <= dt_us (t is sorted), other pixel only
     rows, cols = [], []
     for lag in range(1, k + 1):
         ok = (t[lag:] - t[:-lag] <= dt_us) & (a[lag:] != a[:-lag])
@@ -132,6 +130,19 @@ def adjacency_embed(events, dt_us=20, k=8, geom=None):
         cols.append(a[:-lag][ok])
     r = np.concatenate(rows) if rows else np.zeros(0, np.int64)
     c = np.concatenate(cols) if cols else np.zeros(0, np.int64)
+    return uniq, r, c
+
+
+def adjacency_embed(events, dt_us=20, k=8, geom=None):
+    """N4b: k-NN co-activation graph over (permuted) addresses + 2-D Laplacian eigenmap.
+
+    Returns (addresses (n, 2) int, embedding (n, 2) float). Pixels that fire within dt_us of each other are
+    linked; the embedding is the second and third eigenvectors of the normalised graph Laplacian.
+    """
+    uniq, r, c = coactivation_graph(events, dt_us, k)
+    n = len(uniq)
+    if n < 4:
+        return uniq, np.zeros((n, 2))
     if n <= DENSE_MAX:
         Wm = np.zeros((n, n))
         np.add.at(Wm, (r, c), 1.0)
@@ -194,3 +205,61 @@ def neighbour_recovery(true_xy, emb):
     sets = [set(row[row != i].tolist()) for i, row in enumerate(nn)]
     hit = sum(1 for i, j in pairs if j in sets[i] or i in sets[j])
     return hit / len(pairs)
+
+
+def neighbour_pairs(true_xy):
+    """Index pairs (i, j) of 4-neighbours among the given true positions (each pair once)."""
+    A = np.asarray(true_xy, int)
+    idx = {tuple(p): i for i, p in enumerate(A.tolist())}
+    pairs = [(i, idx[(x + 1, y)]) for i, (x, y) in enumerate(A.tolist()) if (x + 1, y) in idx]
+    pairs += [(i, idx[(x, y + 1)]) for i, (x, y) in enumerate(A.tolist()) if (x, y + 1) in idx]
+    return pairs
+
+
+def neighbour_availability(true_xy):
+    """Fraction of the packet's active pixels that have at least one 4-neighbour active in the same packet.
+
+    An attacker who links pixels inside one packet can never place a pixel next to a neighbour that did not
+    fire in that packet, so this is a ceiling on any within-packet layout recovery, whatever the attack.
+    """
+    n = len(true_xy)
+    if n == 0:
+        return 0.0
+    has = np.zeros(n, bool)
+    for i, j in neighbour_pairs(true_xy):
+        has[i] = has[j] = True
+    return float(has.mean())
+
+
+def top_partner_precision(true_xy, n, rows, cols, rng=None):
+    """Stronger linker than the embedding: link each address to the address it co-fires with most often.
+
+    Returns (precision, chance): precision = fraction of addresses with at least one co-activation partner
+    whose strongest partner (ties broken by lowest index) is a true 4-neighbour; chance = the same fraction
+    expected if the strongest partner were drawn uniformly from the other n - 1 active addresses, i.e. the
+    mean over those addresses of (true 4-neighbours active in the packet) / (n - 1). Ties for the strongest
+    partner are broken uniformly at random with rng (so the score does not depend on how addresses are labelled),
+    or by lowest index when rng is None.
+    """
+    A = np.asarray(true_xy, int)
+    if n < 2 or len(rows) == 0:
+        return 0.0, 0.0
+    from scipy import sparse
+    Wm = sparse.coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n)).tocsr()
+    Wm = (Wm + Wm.T).tocsr()
+    nb = [set() for _ in range(n)]
+    for i, j in neighbour_pairs(A):
+        nb[i].add(j)
+        nb[j].add(i)
+    hits, chance, m = 0, 0.0, 0
+    for i in range(n):
+        lo, hi = Wm.indptr[i], Wm.indptr[i + 1]
+        if hi == lo:
+            continue
+        cols_i, w = Wm.indices[lo:hi], Wm.data[lo:hi]
+        cand = cols_i[w == w.max()]
+        best = cand.min() if rng is None else cand[rng.integers(len(cand))]
+        hits += int(best in nb[i])
+        chance += len(nb[i]) / (n - 1)
+        m += 1
+    return (hits / m, chance / m) if m else (0.0, 0.0)

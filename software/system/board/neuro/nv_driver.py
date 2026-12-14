@@ -162,9 +162,15 @@ class PynqBackend:
     """
 
     S2MM_LENGTH, MM2S_SR, S2MM_SR = 0x58, 0x04, 0x34
+    # One simple-mode DMA transfer moves at most 2^23 - 1 bytes: c_sg_length_width {23} in block_design_neuro.tcl.
+    # pynq refuses a longer buffer (ValueError), so neither buffer may be larger (TESTING bug #86).
+    DMA_MAX_BYTES = (1 << 23) - 1
 
-    def __init__(self, bitfile, max_words=1 << 22, max_packet_bytes=1 << 20, fclk_mhz=None, timeout_s=5.0,
-                 quiet_s=0.05):
+    def __init__(self, bitfile, max_words=DMA_MAX_BYTES // 4, max_packet_bytes=1 << 20, fclk_mhz=None,
+                 timeout_s=5.0, quiet_s=0.05):
+        if 4 * max_words > self.DMA_MAX_BYTES or max_packet_bytes > self.DMA_MAX_BYTES:
+            raise ValueError(f"max_words {max_words} ({4 * max_words} B) or max_packet_bytes {max_packet_bytes} "
+                             f"exceeds one DMA transfer ({self.DMA_MAX_BYTES} B, c_sg_length_width 23)")
         from pynq import Overlay, allocate
         from system.board.pynq_driver import built_fclk_mhz, choose_fclk
         self.ol = Overlay(str(bitfile))
