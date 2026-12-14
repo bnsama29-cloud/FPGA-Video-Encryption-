@@ -66,3 +66,25 @@ def test_network_is_order_free():
     with torch.no_grad():
         d = (m.embed(x) - m.embed(y)).abs().max().item()
     assert d < 1e-5, f"embedding changed by {d} under a reordering of addresses"
+
+
+def test_worker_pool_start_method_exists_on_this_platform():
+    """Bug #87: neuro_reid.py / neuro_task_accuracy.py asked for forkserver, which Windows lacks."""
+    import multiprocessing as mp
+    import neuro_common as C
+    got = C.mp_context().get_start_method()
+    assert got in mp.get_all_start_methods(), f"start method {got}, platform offers {mp.get_all_start_methods()}"
+    exp = "forkserver" if "forkserver" in mp.get_all_start_methods() else "spawn"
+    assert got == exp, f"got {got}, expected {exp}"
+
+
+def test_n6_windows_and_window_vote():
+    import neuro_task_accuracy as N6
+    ev = _ev([(t, 1, 1, 1) for t in range(0, 6_000_000, 1000)])
+    w = N6.windows_of(ev, 4, 1_000_000)
+    starts = [int(x["t"].min()) for x in w]
+    # starts linspace(0, 4_999_001, 4) = 0, 1_666_333.7, 3_332_667.3, 4_999_001; first events at or after them:
+    assert starts == [0, 1_667_000, 3_333_000, 5_000_000], f"window starts {starts}"
+    assert all(len(x) == 1000 for x in w), [len(x) for x in w]
+    short = N6.windows_of(ev[:10], 3, 1_000_000)
+    assert [len(x) for x in short] == [10, 10, 10], "a short recording must give n_win copies of itself"

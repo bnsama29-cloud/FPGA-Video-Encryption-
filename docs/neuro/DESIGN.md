@@ -1242,6 +1242,7 @@ over every paper-2 step.
 | 2026-11-23 | N16 | `experiments/neuro_tvla_sim.py`: simulated first-order TVLA (HW + HD per register, no glitches) of `nv_ascon_round_dom` against `nv_ascon_round_reg`; measured traces and a glitch-aware check (PROLEAD) remain open |
 | 2026-12-14 | N4b (TCSVT review) | chance level (`random` view), `ideal` relabelling for every sensor size, top-partner linker with analytic chance and neighbour availability (ceiling of any within-packet attack); TESTING bug #85. The attacker sees addresses only as labels, so plain, V2, shuffle and ideal must agree up to tie-breaking: N4b measures V2's timing leak, not a Feistel weakness |
 | 2026-12-14 | N12 orderfree (TCSVT review) | `neuro_reid.py --recipe orderfree`: per-packet set features without address values (`set_input`) and a Deep Sets + temporal-conv network (`OrderFreeNet`); the permutation-invariant attacker a reviewer asks for. Kaggle: `STEPS=n12 N12_ARGS='--recipe orderfree --views V2 V3 "counts only"'` |
+| 2026-12-14 | N6 selection round 4 (TCSVT review) | candidate `H_rn18_win8`: 8 windows of 1 s per DVS Gesture recording (8 time bins, 64 x 64, ResNet-18), each window a training sample, recording prediction = mean of window logits (`windows_of`, 5-D inputs in `fit_eval` / `evaluate`). Fixed before running; chosen only if it wins on the held-out training users (`neuro_n6_select.py --candidates H_rn18_win8`) |
 
 ---
 

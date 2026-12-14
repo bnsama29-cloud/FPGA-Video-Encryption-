@@ -439,8 +439,13 @@ def n6_args(quick, seeds):
 N6_S = GPU_S if QUICK else DEADLINE_S
 if "n6sel" in RUN:
     for ds in n6_datasets(os.environ.get("N6_DATASETS")):
+        # env N6SEL_CANDIDATES (space-separated CANDIDATES names, e.g. "H_rn18_win8"): only those (14 Dec 2026)
+        cand = os.environ.get("N6SEL_CANDIDATES", "").split()
+        if any(not re.fullmatch(r"[A-Za-z0-9_]+", c) for c in cand):
+            raise SystemExit(f"N6SEL_CANDIDATES {cand}: names of CANDIDATES only")
         sh(f"{sys.executable} experiments/neuro_n6_select.py --dataset {ds} --data {DATA}/{ds} "
-           f"{'--quick' if QUICK else ''} --out {OUT}/n6sel/{ds}", f"N6 select {ds}", limit=GPU_S, want="wrote ")
+           f"{'--quick' if QUICK else ''} {'--candidates ' + ' '.join(cand) if cand else ''} --out {OUT}/n6sel/{ds}",
+           f"N6 select {ds}", limit=GPU_S, want="wrote ")
         checkpoint()
 
 N6X_VIEWS = {"N_bins8": '"V2" "V3" "Du 2021" "Zhang 2024"', "N_ts3": '"V2" "V3" "Du 2021" "Zhang 2024"',

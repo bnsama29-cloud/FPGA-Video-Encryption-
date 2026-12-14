@@ -225,7 +225,7 @@ def view_frames(recs, view, per_file, workers, whole=False, down=DOWN, bins=1, r
     jobs = [(r["ev"], r["geom"], view, i, r["roi"], per_file, whole, down, bins, orderfree)
             for i, r in enumerate(recs)]
     if workers > 1 and len(jobs) >= 8:
-        with ProcessPoolExecutor(workers, mp_context=mp.get_context("forkserver")) as ex:
+        with ProcessPoolExecutor(workers, mp_context=C.mp_context()) as ex:
             out = list(ex.map(_frames_one, jobs))
     else:
         out = [_frames_one(j) for j in jobs]

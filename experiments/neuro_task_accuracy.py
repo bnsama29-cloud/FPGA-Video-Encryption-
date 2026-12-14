@@ -59,6 +59,12 @@ CANDIDATES = {   # fixed before the selection run (22 Nov 2026)
     # 200 epochs, random crop after zero padding by 1/12 of the size (shift 10 of 128); their 15 degree rotation is
     # not used.
     "G_anonynoise_rn50": dict(nb=5, arch="resnet50", epochs=200, shift=10, down=1, lr=1e-4, bs=32),
+    # Round 4, fixed 14 Dec 2026 (TCSVT review) after round 3 (best 0.814): rounds 1-3 all squeeze a whole ~6 s
+    # recording into one input, which smears the gesture's motion over the time bins. Here each recording gives
+    # n_win = 8 windows of win_us = 1 s, evenly spread (overlapping), each with 8 time bins at 64 x 64; every window
+    # is a training sample with the recording's label, and a recording's prediction is the mean of its windows'
+    # logits (windowed training with clip-level voting, the usual frame-CNN practice on DVS Gesture).
+    "H_rn18_win8": dict(nb=8, arch="resnet18", epochs=40, shift=4, down=2, n_win=8, win_us=1_000_000),
 }
 # Extra N6 models (22 Nov 2026), run with --config, each against the gate of its dataset:
 #   N_bins8 / N_ts3: does the verdict on a view depend on the input representation? Zhang 2024 scrambles time and
@@ -75,7 +81,7 @@ EXTRA = {
     "N_bins8_ideal": dict(nb=8, arch="small", epochs=20, shift=0, down=1),
 }
 ROUNDS = {"A_bug74": 1, "B_deep16": 1, "C_deep16_64px": 1, "D_rn18_ts3": 2, "E_rn18_bins16": 2,
-          "F_rn18_bins16_64px": 2, "G_anonynoise_rn50": 3}
+          "F_rn18_bins16_64px": 2, "G_anonynoise_rn50": 3, "H_rn18_win8": 4}
 # The decryption check seals and decrypts a sample again: ~26 s per DVS Gesture recording (profiled 16 Nov), i.e. ~2 h
 # for all 264 test recordings on top of the ~4.6 h of sealing. It shows exactness, not accuracy, so it runs on a fixed
 # seeded subset of the ciphertext test samples (TESTING bug #65).
@@ -97,7 +103,7 @@ def _check_one(job):
 def _pool(workers):
     """Worker pool for sealing. Sealing now runs after the GPU gate (bug #75), so CUDA is initialised in this process
     and plain fork is unsafe: the forkserver starts workers from a fresh interpreter; jobs carry their samples."""
-    return mp.get_context("forkserver").Pool(workers)
+    return C.mp_context().Pool(workers)
 
 
 def sealed_frames(samples, view, keys, workers, cfg):
@@ -148,8 +154,22 @@ def ts3(ev, geom):
     return out
 
 
+def windows_of(ev, n_win, win_us):
+    """n_win event slices of length win_us, starts evenly spread from the first to the last possible start; a
+    recording shorter than win_us gives n_win copies of itself (so every recording has the same window count)."""
+    if not len(ev):
+        return [ev] * n_win
+    t = ev["t"].astype(np.int64)
+    t0, t1 = int(t.min()), int(t.max()) + 1
+    starts = np.linspace(t0, max(t0, t1 - win_us), n_win).round().astype(np.int64)
+    return [ev[(t >= s) & (t < s + win_us)] for s in starts]
+
+
 def features_cfg(ev, geom, cfg):
-    """features() of a CONFIG / CANDIDATES entry."""
+    """features() of a CONFIG / CANDIDATES entry; with n_win, (n_win, channels, h, w), one input per window."""
+    if cfg.get("n_win"):
+        return np.stack([features(w, geom, cfg["nb"], cfg["down"])
+                         for w in windows_of(ev, cfg["n_win"], cfg["win_us"])])
     if cfg.get("feat") == "ts3":
         return ts3(ev, geom)
     return features(ev, geom, cfg["nb"], cfg["down"])
@@ -320,6 +340,9 @@ def shift_batch(torch, x, s, gen):
 def fit_eval(torch, Xtr, ytr, Xte, yte, classes, epochs, seed, dev, bs=64, arch="small", shift=0, lr=None):
     """Train a fresh cnn() with AdamW, return (model, test accuracy). lr None: one-cycle learning rate (peak 3e-3);
     lr given: AdamW at lr with cosine decay to 0 (the fine-tuning recipe of AnonyNoise, Bendig et al. WACV 2025)."""
+    if Xtr.ndim == 5:                       # windowed inputs: every window is a sample with its recording's label
+        ytr = np.repeat(ytr, Xtr.shape[1])
+        Xtr = Xtr.reshape(-1, *Xtr.shape[2:])
     torch.manual_seed(seed)
     gen = torch.Generator().manual_seed(seed)
     m = cnn(torch, classes, Xtr.shape[1], arch).to(dev)
@@ -350,9 +373,13 @@ def fit_args(cfg):
 
 
 def evaluate(torch, m, X, y, dev):
+    """Accuracy per recording. Windowed inputs (5-D): the mean of the windows' logits decides."""
     m.eval()                                             # BatchNorm running statistics, no dropout
+    k = X.shape[1] if X.ndim == 5 else 1
+    Xf = X.reshape(-1, *X.shape[2:]) if X.ndim == 5 else X
     with torch.no_grad():
-        pred = torch.cat([m(torch.from_numpy(X[i:i + 256]).to(dev)).argmax(1).cpu() for i in range(0, len(X), 256)])
+        logits = torch.cat([m(torch.from_numpy(Xf[i:i + 256]).to(dev)).float().cpu() for i in range(0, len(Xf), 256)])
+    pred = logits.reshape(len(X), k, -1).mean(1).argmax(1)
     return float((pred.numpy() == y).mean())
 
 
