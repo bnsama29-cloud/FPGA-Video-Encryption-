@@ -1148,11 +1148,19 @@ the `DATA_ZIP` zip on Google Drive (only that 0.5 MB member is read).
 5. Authenticated latency is about T, because verify-then-use must wait for the tag.
 6. EVT 2.0 is the GenX320's format; the IMX636 needs an unpacker (§2.2). Real-sensor event rates beyond the
    DAVIS346 class exceed one lane at 100 MHz. The wire bytes are not an EVT 2.0 stream; only extracted payloads
-   are.
+   are. Format preservation is shown for EVT 2.0 only; EVT 3.0 (the IMX636 default at high rates) codes addresses
+   relative to the previous event, so word-local encryption does not apply to it. What N11 shows is weaker:
+   V2 ciphertext events (extracted without the key) re-encoded as EVT 3.0 are 0.9 % larger than plain (45,181,094 vs 44,781,562 bytes,
+   `results/neuro/N11_v2_9a58dfa`); in-line EVT 3.0 encryption is not built.
 7. DVS Gesture in Tonic has ms timestamps, so V3 results on it are trivial. N-MNIST, Event-ReId and v2e-lite give
    real µs timing.
 8. v2e-lite has no noise or bandwidth model. Privacy claims rest on Event-ReId (real events).
 9. Deletion of the tail of a stream is detected only as `truncated` / `stall`, not located.
+10. Side-channel results are pre-silicon: N16 is a simulated TVLA and PROLEAD a glitch-aware simulation, no
+    measured traces. Bug #84 (glitch leak of the textbook DOM S-box whose AND operands share a variable) is a known
+    pitfall, not a finding: the protected Ascon implementations documented by GMU ATHENa add a register layer "to avoid glitchy
+    dependent inputs of indep-DOM-AND gates" (LITERATURE §7). Present the 7-AND S-box as an alternative fix
+    that needs no extra register layer, and cite that prior art.
 
 ### 9.3 Open questions
 
