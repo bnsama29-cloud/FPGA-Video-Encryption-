@@ -88,3 +88,15 @@ def test_n6_windows_and_window_vote():
     assert all(len(x) == 1000 for x in w), [len(x) for x in w]
     short = N6.windows_of(ev[:10], 3, 1_000_000)
     assert [len(x) for x in short] == [10, 10, 10], "a short recording must give n_win copies of itself"
+
+
+def test_dvs_config_is_the_selected_candidate():
+    """CONFIG['dvsgesture'] must be the round-4 winner H_rn18_win8 (results/neuro/N6sel_dvs_r4_7047eb5)."""
+    import json
+    from pathlib import Path
+    import neuro_task_accuracy as T
+    sel = json.loads((Path(__file__).resolve().parents[1] / "results/neuro/N6sel_dvs_r4_7047eb5/sim_out/neuro/n6sel"
+                      "/dvsgesture/selection.json").read_text())
+    assert sel["chosen"] == "H_rn18_win8", f"selection chose {sel['chosen']}, expected H_rn18_win8"
+    assert T.CONFIG["dvsgesture"] == T.CANDIDATES["H_rn18_win8"] == sel["candidates"]["H_rn18_win8"]["config"], \
+        f"CONFIG {T.CONFIG['dvsgesture']} != selected {sel['candidates']['H_rn18_win8']['config']}"

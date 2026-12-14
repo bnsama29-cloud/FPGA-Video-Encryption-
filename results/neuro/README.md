@@ -35,3 +35,4 @@ One folder per finished run, copied unchanged by `software/scripts/save_kaggle_n
 | `N16_tvla_sim_3ee7bff/` | none (cloud workspace, `experiments/neuro_tvla_sim.py`) | 3ee7bff |
 | `N17_prolead_3ee7bff/` | none (cloud workspace, `experiments/neuro_prolead.py`, PROLEAD) | 3ee7bff |
 | `N12e_er_deb9c4d/` | `samarthhhhium/neuro-paper2-n12e-er` | deb9c4d |
+| `N6sel_dvs_r4_7047eb5/` | `samarthhhhium/neuro-pr71-n6sel-win8` | 7047eb5 |

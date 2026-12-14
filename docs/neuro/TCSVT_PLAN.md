@@ -23,7 +23,7 @@ Scopus search before submission.
 | R6 | FF3-1 baseline | none used: FF3 appears only as small-domain attack literature; FF1 discussed under SP 800-38G Rev. 1 2pd | nothing |
 | R7 | Side channel only simulated | N16 simulated TVLA, PROLEAD; DESIGN §9.2 item 10 (pre-silicon, bug #84 is a known DOM pitfall) | Measured TVLA after the board run (optional for first submission) |
 | R8 | EVT 3.0 | DESIGN §9.2 item 6 with the N11 EVT 3.0 sizes | nothing beyond the limitation text |
-| R9 | Utility on DVS Gesture | N6 N-MNIST passes the gate; DVS Gesture fails it (clean 0.73 < 0.90) | Code done: selection round 4, `H_rn18_win8` (windowed training, clip-level vote). Kaggle PART C: `STEPS=n6sel` with `--candidates H_rn18_win8`; if it beats 0.814 on the held-out users, copy it into CONFIG and run N6 |
+| R9 | Utility on DVS Gesture | N6 N-MNIST passes the gate; DVS Gesture fails it (clean 0.73 < 0.90) | Code done: selection round 4, `H_rn18_win8` (windowed training, clip-level vote). Kaggle PART C: `STEPS=n6sel` with `--candidates H_rn18_win8`; won with 0.950 on the held-out users (`results/neuro/N6sel_dvs_r4_7047eb5`), now in CONFIG; full N6 run next |
 | R10 | "Measured on PYNQ-Z2" | N2 Vivado post-route; board driver and mock first contact ready (bug #86 fixed) | N10 board run (`system.board.neuro.nv_first_contact`, then `nv_replay`) |
 
 ## 3. Citation checks for the manuscript (main.tex is not in this repository)

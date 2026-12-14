@@ -38,9 +38,12 @@ GATE = {"nmnist": 0.98, "dvsgesture": 0.90}
 # Model of each dataset (TESTING bug #75). N-MNIST: the bug #74 CNN, 0.991 on Kaggle (16 Nov). DVS Gesture: the bug #74
 # CNN on 8 bins reached 0.732 (seeds 0.62 / 0.73 / 0.85: undertrained, 20 epochs = 340 steps on 1077 samples), so the
 # DVS model is chosen by experiments/neuro_n6_select.py among CANDIDATES on users held out of the TRAINING split
-# (never on the test split) and copied here by hand with the selection table it came from.
+# (never on the test split) and copied here by hand with the selection table it came from:
+# results/neuro/N6sel_dvs_r4_7047eb5 (14 Dec 2026), H_rn18_win8 at 0.955 / 0.946 on 5 held-out users, mean 0.950.
+# Best of 8 candidates over 4 rounds on the same held-out users (rounds 1-3: N6sel_dvs_r2/_r3), so 0.950 is
+# optimistic; the gate is checked on the test split by the full run.
 CONFIG = {"nmnist": dict(nb=1, arch="small", epochs=20, shift=0, down=1),
-          "dvsgesture": dict(nb=8, arch="small", epochs=20, shift=0, down=1)}
+          "dvsgesture": dict(nb=8, arch="resnet18", epochs=40, shift=4, down=2, n_win=8, win_us=1_000_000)}
 DEFAULT_CONFIG = CONFIG["nmnist"]
 CANDIDATES = {   # fixed before the selection run (22 Nov 2026)
     "A_bug74": dict(nb=8, arch="small", epochs=20, shift=0, down=1),
