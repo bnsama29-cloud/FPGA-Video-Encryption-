@@ -321,6 +321,10 @@ if "cpu" in RUN:
     for ds in ("eventreid", "dvsgesture", "nmnist"):
         sh(f"{sys.executable} experiments/neuro_adjacency_attack.py --dataset {ds} --data {DATA}/{ds} {q} "
            f"--out {OUT}/n4b/{ds}", f"N4b {ds}", want="wrote ")
+        # N4c (TCSVT R2): the pooled attack N4b cannot be, with a 'static' table ablation; run alone with
+        # ONLY="N4c eventreid,N4c dvsgesture,N4c nmnist"
+        sh(f"{sys.executable} experiments/neuro_topology_pooled.py --dataset {ds} --data {DATA}/{ds} {q} "
+           f"--out {OUT}/n4c/{ds}", f"N4c {ds}", want="wrote ")
         sh(f"{sys.executable} experiments/neuro_overhead.py --dataset {ds} --data {DATA}/{ds} {N9_LIMIT.get(ds, '')} "
            f"{q} --out {OUT}/n9/{ds}", f"N9 {ds}", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_perm_strength.py --dataset dvsgesture --data {DATA}/dvsgesture {q} "

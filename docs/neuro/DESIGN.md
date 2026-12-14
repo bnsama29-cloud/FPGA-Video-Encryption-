@@ -988,6 +988,13 @@ N9). Control: Knuth-shuffle ideal permutation (§4.4), which tells whether a lea
 Data: Event-ReId, DVS Gesture, N-MNIST, v2e-lite CIF. The result is stated as a limitation or as a constraint on
 the T default (§8.1 P3).
 
+**N4c `neuro_topology_pooled.py`**, L (CPU), added 14 Dec 2026 for TCSVT review R2. Inside one packet a fixed
+permutation is only a relabelling, so N4b scores plain and V2 alike by construction. N4c pools co-activation counts
+over the first 200 packets of each recording, links every seen address to its most frequent partner and scores the
+links on the next 50 packets (precision, its chance, coverage). Views: plain, static (the tables of packet 0 for
+every packet: a design without per-packet tables), V2 and an ideal fresh relabelling per packet. Expected: plain
+and static well above chance, V2 at the ideal level; that is what the per-packet table refresh buys.
+
 **N5 `neuro_leakage.py`**, K for data loading (Tonic), L for the analysis on cached `.npz` counts
 (`neuro.datasets.cache_counts`), so the laptop never needs Tonic on Python 3.14. What do event rate, motion
 energy, multiplicity and dummy position reveal, and what does padding cost?
@@ -1243,6 +1250,7 @@ over every paper-2 step.
 | 2026-12-14 | N4b (TCSVT review) | chance level (`random` view), `ideal` relabelling for every sensor size, top-partner linker with analytic chance and neighbour availability (ceiling of any within-packet attack); TESTING bug #85. The attacker sees addresses only as labels, so plain, V2, shuffle and ideal must agree up to tie-breaking: N4b measures V2's timing leak, not a Feistel weakness |
 | 2026-12-14 | N12 orderfree (TCSVT review) | `neuro_reid.py --recipe orderfree`: per-packet set features without address values (`set_input`) and a Deep Sets + temporal-conv network (`OrderFreeNet`); the permutation-invariant attacker a reviewer asks for. Kaggle: `STEPS=n12 N12_ARGS='--recipe orderfree --views V2 V3 "counts only"'` |
 | 2026-12-14 | N6 selection round 4 (TCSVT review) | candidate `H_rn18_win8`: 8 windows of 1 s per DVS Gesture recording (8 time bins, 64 x 64, ResNet-18), each window a training sample, recording prediction = mean of window logits (`windows_of`, 5-D inputs in `fit_eval` / `evaluate`). Fixed before running; chosen only if it wins on the held-out training users (`neuro_n6_select.py --candidates H_rn18_win8`) |
+| 2026-12-14 | N4c (TCSVT review) | `neuro_topology_pooled.py`: the cross-packet pooled attack N4b cannot be, with a `static` table ablation; expected: plain and static far above chance, V2 at the ideal level. Kaggle: PART A, `ONLY="N4c eventreid,N4c dvsgesture,N4c nmnist"` |
 | 2026-12-14 | N6 DVS Gesture model | `H_rn18_win8` won round 4 with 0.955 / 0.946 on the 5 held-out training users (mean 0.950, best previous 0.814); copied into `CONFIG["dvsgesture"]` with its table `results/neuro/N6sel_dvs_r4_7047eb5`. Best of 8 candidates over 4 rounds on the same users, so the held-out figure is optimistic; the 0.90 gate is judged on the test split by the full N6 run |
 
 ---
