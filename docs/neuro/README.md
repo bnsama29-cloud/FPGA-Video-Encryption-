@@ -28,6 +28,7 @@ DVS Gesture utility gate of N6 (clean accuracy 0.73 < 0.90), and the TCSVT revie
 | `docs/neuro/BASELINES.md` | Du 2021 and Zhang 2024 read from the PDFs, with every choice we had to make marked |
 | `docs/neuro/LITERATURE.md` | Every reference, with how it was verified; UNVERIFIED ones marked |
 | `docs/neuro/TCSVT_PLAN.md` | TCSVT submission plan: reviewer risks, what each is answered by, runs still needed |
+| `docs/neuro/HANDOFF_FPGA.md` | Handoff for finishing the hardware part: setup on a new PC, board run N10 step by step, optional Vivado tables, then the paper |
 | `docs/neuro/notes/` | Source notes the design was built from (literature, EVT 2.0 spec, paper-1 crypto, tooling) |
 | `software/neuro/` | Golden model (sender, receiver, packets, keys, levels, Feistel, padding), stage view `hw.py`, test cases and vectors `vectors.py`, `stats.py`, `cycle_model.py`, datasets, `baselines/` (Du, Zhang) |
 | `hardware/rtl/neuro/` | `nv_top` and its blocks (packetizer, trailer, XOR, Feistel, table generator, FIFO, tag, output mux, registers, U-round Ascon core) |
