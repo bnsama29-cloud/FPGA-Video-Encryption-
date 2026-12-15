@@ -63,7 +63,7 @@ def test_torch_experiments(tmp_path, script, name):
 
 
 def test_tables_without_runs(tmp_path):
-    run(["experiments/neuro_hw_tables.py", "--dir", str(tmp_path), "--out", str(tmp_path)])
+    run(["experiments/neuro_hw_tables.py", "--dir", str(tmp_path), "--out", str(tmp_path), "--overlay", str(tmp_path)])
     assert "No build found" in (tmp_path / "hw_tables.md").read_text(encoding="utf-8")
     run(["experiments/neuro_board_tables.py", "--dir", str(tmp_path)])
     assert "No replay found" in (tmp_path / "board_tables.md").read_text(encoding="utf-8")
