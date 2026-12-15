@@ -1,0 +1,12 @@
+$ /usr/bin/python3 experiments/neuro_reid.py --dataset eventreid --data /kaggle/temp/kneuro_data/eventreid  --recipe orderfree --views V2 V3 'counts only' --out /kaggle/working/repo/sim_out/neuro/n12/eventreid
+
+clear {'cipher_trained': {'rank1': [0.08295454545454546, 0.07840909090909091, 0.08522727272727272], 'map': [0.09936082993350029, 0.09941107137846726, 0.09949895710063876]}, 'clear_trained': None} 366 s
+wrote /kaggle/working/repo/sim_out/neuro/n12/eventreid/reid.json and .md
+V2 {'cipher_trained': {'rank1': [0.075, 0.07045454545454545, 0.1], 'map': [0.099055526273563, 0.09916046219981467, 0.09959076555367412]}, 'clear_trained': {'rank1': [0.08295454545454546, 0.07840909090909091, 0.08522727272727272], 'map': [0.09936082993350029, 0.09941107137846726, 0.09949895710063876]}} 7706 s
+wrote /kaggle/working/repo/sim_out/neuro/n12/eventreid/reid.json and .md
+V3 {'cipher_trained': {'rank1': [0.06931818181818182, 0.06477272727272727, 0.07613636363636364], 'map': [0.09936305082176675, 0.09876607731538911, 0.09957734585313589]}, 'clear_trained': {'rank1': [0.0715909090909091, 0.07386363636363637, 0.08295454545454546], 'map': [0.09937549976380715, 0.09964939439848729, 0.0995347086471712]}} 15665 s
+wrote /kaggle/working/repo/sim_out/neuro/n12/eventreid/reid.json and .md
+counts only {'cipher_trained': {'rank1': [0.056818181818181816, 0.0715909090909091, 0.07272727272727272], 'map': [0.09881899927352507, 0.0989273806557742, 0.09887838924294934]}, 'clear_trained': {'rank1': [0.0715909090909091, 0.0715909090909091, 0.08068181818181819], 'map': [0.09876849691641013, 0.09788898812298719, 0.09858243281216203]}} 16031 s
+wrote /kaggle/working/repo/sim_out/neuro/n12/eventreid/reid.json and .md
+
+ok

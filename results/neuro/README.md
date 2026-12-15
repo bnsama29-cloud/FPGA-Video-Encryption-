@@ -37,3 +37,5 @@ One folder per finished run, copied unchanged by `software/scripts/save_kaggle_n
 | `N12e_er_deb9c4d/` | `samarthhhhium/neuro-paper2-n12e-er` | deb9c4d |
 | `N6sel_dvs_r4_7047eb5/` | `samarthhhhium/neuro-pr71-n6sel-win8` | 7047eb5 |
 | `N4b_topology_dc4acaa/` | `samarthbnsul/neuro-pr71-n4b` | dc4acaa |
+| `N6_dvs_v4_18b2a91/` | `samarthhhhium/neuro-pr71-n6-dvs` | 18b2a91 |
+| `N12o_orderfree_er_dc4acaa/` | `samarthium/neuro-pr71-n12-orderfree` | dc4acaa |
