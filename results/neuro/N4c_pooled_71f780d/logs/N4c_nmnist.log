@@ -1,0 +1,5 @@
+$ /usr/bin/python3 experiments/neuro_topology_pooled.py --dataset nmnist --data /kaggle/temp/kneuro_data/nmnist  --out /kaggle/working/repo/sim_out/neuro/n4c/nmnist
+
+wrote /kaggle/working/repo/sim_out/neuro/n4c/nmnist/pooled.json and .md
+
+ok

@@ -1,0 +1,5 @@
+$ /usr/bin/python3 experiments/neuro_topology_pooled.py --dataset eventreid --data /kaggle/temp/kneuro_data/eventreid  --out /kaggle/working/repo/sim_out/neuro/n4c/eventreid
+
+wrote /kaggle/working/repo/sim_out/neuro/n4c/eventreid/pooled.json and .md
+
+ok

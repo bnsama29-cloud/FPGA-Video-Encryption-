@@ -1,0 +1,132 @@
+{
+ "results": [
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "plain",
+   "packets": 1110,
+   "train_packets_mean": 200.0,
+   "clusters": 30,
+   "precision": [
+    0.038194310860485754,
+    0.02579253721413629,
+    0.05111225310852087
+   ],
+   "chance": [
+    0.003992405162219429,
+    0.0032581531878413646,
+    0.004861130837665949
+   ],
+   "coverage": [
+    0.08124229023895535,
+    0.04232052340809899,
+    0.13372660924607113
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "static",
+   "packets": 1105,
+   "train_packets_mean": 200.0,
+   "clusters": 30,
+   "precision": [
+    0.03701369081449086,
+    0.024251734864283263,
+    0.04997922603208689
+   ],
+   "chance": [
+    0.00421154665012399,
+    0.0035159026260266403,
+    0.0050977354812280825
+   ],
+   "coverage": [
+    0.08099601988096268,
+    0.04169966539250048,
+    0.1350444027071945
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "V2",
+   "packets": 45,
+   "train_packets_mean": 200.0,
+   "clusters": 12,
+   "precision": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chance": [
+    0.002415352481153842,
+    0.0014952292835309258,
+    0.003738063650699261
+   ],
+   "coverage": [
+    0.0032721687478281243,
+    0.0026555914947615747,
+    0.0045357925516865145
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "ideal",
+   "packets": 42,
+   "train_packets_mean": 200.0,
+   "clusters": 9,
+   "precision": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chance": [
+    0.002391334003711405,
+    0.0014909692835905555,
+    0.0030989821485451117
+   ],
+   "coverage": [
+    0.0030236655951932203,
+    0.002712041614582745,
+    0.0035135169939974494
+   ]
+  }
+ ],
+ "skipped": [],
+ "meta": {
+  "commit": "71f780dbd571b0b42790b1b942591108bf77fd00",
+  "date": "2026-12-15 05:07:53",
+  "argv": [
+   "--dataset",
+   "eventreid",
+   "--data",
+   "/kaggle/temp/kneuro_data/eventreid",
+   "--out",
+   "/kaggle/working/repo/sim_out/neuro/n4c/eventreid"
+  ],
+  "inputs": {},
+  "args": {
+   "dataset": "eventreid",
+   "data": "/kaggle/temp/kneuro_data/eventreid",
+   "limit": null,
+   "keys": 5,
+   "seed": 0,
+   "quick": false,
+   "out": "/kaggle/working/repo/sim_out/neuro/n4c/eventreid",
+   "T": [
+    1024
+   ],
+   "dt": [
+    20
+   ],
+   "train": 200,
+   "test": 50,
+   "min_addr": 16
+  },
+  "dataset": "eventreid",
+  "synthetic": false,
+  "n_keys": 1,
+  "ci": "cluster bootstrap 95 % over recordings, 500 resamples"
+ }
+}
