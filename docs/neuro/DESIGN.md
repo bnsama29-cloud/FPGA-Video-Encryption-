@@ -995,6 +995,12 @@ links on the next 50 packets (precision, its chance, coverage). Views: plain, st
 every packet: a design without per-packet tables), V2 and an ideal fresh relabelling per packet. Expected: plain
 and static well above chance, V2 at the ideal level; that is what the per-packet table refresh buys.
 
+**N18 `neuro_standard_metrics.py`**, L (CPU), added 15 Dec 2026 for TCSVT: accepted TCSVT encryption papers
+report key space, key sensitivity, NPCR/UACI, entropy and adjacent correlation. N18 computes them on the event-count
+image a keyless observer accumulates (busiest 200 ms of each recording), between master keys one bit apart, and
+checks that the right key decrypts exactly. These describe the ciphertext; what can be learnt from it is N3, N4,
+N6 and N12. Kaggle: PART A, `ONLY="N18 dvsgesture,N18 eventreid"`.
+
 **N5 `neuro_leakage.py`**, K for data loading (Tonic), L for the analysis on cached `.npz` counts
 (`neuro.datasets.cache_counts`), so the laptop never needs Tonic on Python 3.14. What do event rate, motion
 energy, multiplicity and dummy position reveal, and what does padding cost?
@@ -1252,6 +1258,7 @@ over every paper-2 step.
 | 2026-12-14 | N6 selection round 4 (TCSVT review) | candidate `H_rn18_win8`: 8 windows of 1 s per DVS Gesture recording (8 time bins, 64 x 64, ResNet-18), each window a training sample, recording prediction = mean of window logits (`windows_of`, 5-D inputs in `fit_eval` / `evaluate`). Fixed before running; chosen only if it wins on the held-out training users (`neuro_n6_select.py --candidates H_rn18_win8`) |
 | 2026-12-14 | N4c (TCSVT review) | `neuro_topology_pooled.py`: the cross-packet pooled attack N4b cannot be, with a `static` table ablation; expected: plain and static far above chance, V2 at the ideal level. Kaggle: PART A, `ONLY="N4c eventreid,N4c dvsgesture,N4c nmnist"` |
 | 2026-12-14 | N6 DVS Gesture model | `H_rn18_win8` won round 4 with 0.955 / 0.946 on the 5 held-out training users (mean 0.950, best previous 0.814); copied into `CONFIG["dvsgesture"]` with its table `results/neuro/N6sel_dvs_r4_7047eb5`. Best of 8 candidates over 4 rounds on the same users, so the held-out figure is optimistic; the 0.90 gate is judged on the test split by the full N6 run |
+| 2026-12-15 | N18 (TCSVT) | `neuro_standard_metrics.py`: standard encryption metrics (key sensitivity, NPCR/UACI, entropy, adjacent correlation) per level on the keyless count image. Kaggle: PART A, `ONLY="N18 dvsgesture,N18 eventreid"` |
 
 ---
 

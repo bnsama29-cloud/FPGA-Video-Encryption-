@@ -329,6 +329,11 @@ if "cpu" in RUN:
            f"{q} --out {OUT}/n9/{ds}", f"N9 {ds}", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_perm_strength.py --dataset dvsgesture --data {DATA}/dvsgesture {q} "
        f"--out {OUT}/n8", "N8", want="wrote ")
+    # N18 (TCSVT): the standard encryption metrics (key sensitivity, NPCR/UACI, entropy, adjacent correlation) on
+    # the keyless count image; run alone with ONLY="N18 dvsgesture,N18 eventreid"
+    for ds in ("dvsgesture", "eventreid"):
+        sh(f"{sys.executable} experiments/neuro_standard_metrics.py --dataset {ds} --data {DATA}/{ds} {q} "
+           f"--out {OUT}/n18/{ds}", f"N18 {ds}", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_active_attacks.py --dataset nmnist --data {DATA}/nmnist {q} "
        f"--out {OUT}/n7", "N7", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_fpe_utility.py --dataset eventreid --data {DATA}/eventreid {N11_LIMIT} {q} "
