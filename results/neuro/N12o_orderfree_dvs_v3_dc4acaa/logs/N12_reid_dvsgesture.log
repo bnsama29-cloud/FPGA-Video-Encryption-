@@ -1,0 +1,8 @@
+$ /usr/bin/python3 experiments/neuro_reid.py --dataset dvsgesture --data /kaggle/temp/kneuro_data/dvsgesture  --recipe orderfree --views V3 --out /kaggle/working/repo/sim_out/neuro/n12/dvsgesture
+
+clear {'cipher_trained': {'rank1': [0.25, 0.2803030303030303, 0.2727272727272727], 'map': [0.2094295688875773, 0.20808845971684223, 0.20789512373026273]}, 'clear_trained': None} 307 s
+wrote /kaggle/working/repo/sim_out/neuro/n12/dvsgesture/reid.json and .md
+V3 {'cipher_trained': {'rank1': [0.29924242424242425, 0.2878787878787879, 0.29545454545454547], 'map': [0.21169407546487376, 0.20827897797646955, 0.21005749573132126]}, 'clear_trained': {'rank1': [0.3068181818181818, 0.3068181818181818, 0.3106060606060606], 'map': [0.20749816471303673, 0.20503147169317015, 0.2049913394495473]}} 36631 s
+wrote /kaggle/working/repo/sim_out/neuro/n12/dvsgesture/reid.json and .md
+
+ok

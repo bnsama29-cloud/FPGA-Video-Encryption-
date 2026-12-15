@@ -43,3 +43,4 @@ One folder per finished run, copied unchanged by `software/scripts/save_kaggle_n
 | `N12o_orderfree_dvs_dc4acaa/` | `samarthbnsul/neuro-pr71-n12-dvs (version 1; timed out after clear and V2)` | dc4acaa |
 | `N4c_pooled_71f780d/` | `samarthbnsul/neuro-pr71-n4c` | 71f780d |
 | `N18_std_bc92b33/` | `samarthium/neuro-pr71-n18` | bc92b33 |
+| `N12o_orderfree_dvs_v3_dc4acaa/` | `samarthbnsul/neuro-pr71-n12-dvs (version 2; V3 only)` | dc4acaa |
