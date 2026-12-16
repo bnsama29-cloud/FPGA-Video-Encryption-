@@ -135,10 +135,12 @@ def main():
         emit(ip.push(part))
     emit(ip.flush())
     wall = time.perf_counter() - t_wall0
+    # snapshot before the reference: the counters run while ENABLE is set, so CYCLES taken after the ARM has
+    # computed the model reference (~30 s on the board) made pl_words_per_s about 700 words/s (TESTING bug #93)
+    c = ip.counters()
     enc = Encryptor(sk, sid, cfg)
     ref = enc.push(words) + enc.flush()
     first = first_mismatch(got, ref)
-    c = ip.counters()
     pl_s = c["CYCLES"] / (fclk * 1e6) if c["CYCLES"] else 0.0
     res = {"recording": name, "mode": "timed (ARM-paced)" if a.timed else "max-rate", "mock": a.mock,
            "fclk_mhz_read_back": fclk, "level": a.level, "T_us": a.T, "words_in": int(len(words)), "packets": len(got),
