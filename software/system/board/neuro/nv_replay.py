@@ -11,7 +11,7 @@ Reported: bit-exact vs the golden model (first mismatch: packet, word, got, expe
 snapshotted counters (WORDS_IN / CYCLES at FCLK) separately from the end-to-end (DMA + ARM + UDP) rate; IN_WAIT,
 OUT_STALL, TABLE_WAIT, KS_WAIT; with --udp every packet is one link.wire message (type 6, 1200-byte fragments).
 Uses the PSK experiment profile (master 0 of experiments/neuro_common.py unless --master-hex); the live system uses
-the kex profile. Writes sim_out/neuro/n10/replay_<name>_<mode>.json.
+the kex profile. Writes sim_out/neuro/n10/replay_<name>_<mode>_L<level>.json.
 """
 import argparse
 import hashlib
@@ -152,7 +152,8 @@ def main():
     print(json.dumps({k: v for k, v in res.items() if k != "counters"}, indent=1))
     Path(a.out).mkdir(parents=True, exist_ok=True)
     mode = "timed" if a.timed else "max"
-    (Path(a.out) / ("replay_%s_%s.json" % (name, mode))).write_text(json.dumps(res, indent=1), encoding="utf-8")
+    # the level is part of the name: runs at different levels used to overwrite each other (TESTING bug #92)
+    (Path(a.out) / ("replay_%s_%s_L%d.json" % (name, mode, a.level))).write_text(json.dumps(res, indent=1), encoding="utf-8")
     if first is not None:
         raise SystemExit(1)
 
