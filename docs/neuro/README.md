@@ -18,7 +18,8 @@ chosen 14 Dec 2026 (was *Neuromorphic Computing and Engineering*, IOP). Submissi
 **Status (14 Dec 2026).** Contract n1, revision 2. Model, RTL and all experiment programs are written; `nv_top` is
 bit-exact against the model on every `neuro.vectors` case. Kaggle runs N3-N6, N8, N9, N11, N12 and Vivado N2 are in
 `results/neuro/` (see its README). Board run N10 done on 16 Dec 2026 (`results/neuro/N10_board_211ee94`: first contact 7/7 and every replay
-bit-exact, PL busy 72.5-84.8 M words/s at 100 MHz). Still open: the
+bit-exact, PL busy 72.5-84.8 M words/s at 100 MHz); rerun N10b the same day with the receive ring and 1 s of real
+DVS Gesture data (`results/neuro/N10b_board_d6c6f1f`: all bit-exact, end-to-end 0.15 M words/s synthetic, 0.06 real). Still open: the
 DVS Gesture utility gate of N6 (clean accuracy 0.73 < 0.90), and the TCSVT review items in `TCSVT_PLAN.md`.
 
 **Where things live** (all inside the six top-level folders; full layout in `DESIGN.md` §10):

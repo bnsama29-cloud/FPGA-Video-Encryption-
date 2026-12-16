@@ -45,3 +45,4 @@ One folder per finished run, copied unchanged by `software/scripts/save_kaggle_n
 | `N18_std_bc92b33/` | `samarthium/neuro-pr71-n18` | bc92b33 |
 | `N12o_orderfree_dvs_v3_dc4acaa/` | `samarthbnsul/neuro-pr71-n12-dvs (version 2; V3 only)` | dc4acaa |
 | `N10_board_211ee94/` | PYNQ-Z2 board run, 16 Dec 2026 (not Kaggle): `nv_first_contact`, `nv_replay` levels 0-4 + timed | 9b026fa (board), 211ee94 (table) |
+| `N10b_board_d6c6f1f/` | PYNQ-Z2 board rerun, 16 Dec 2026 (not Kaggle): receive ring (bug #94), synthetic + 1 s of DVS Gesture (`events_to_raw.py`), levels 0-4 + timed | d6c6f1f |
