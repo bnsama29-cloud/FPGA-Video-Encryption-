@@ -193,3 +193,35 @@ def test_mock_soft_reset_keeps_last_sid_like_the_rtl():
     ip.power_on_reset()
     ok, msg = FC.run_case(ip, case)
     assert ok, f"after power-on reset: {msg}"
+
+
+def _synthetic_run(backend):
+    """nv_replay's max-rate path on a backend: one push of the whole synthetic recording, then FLUSH."""
+    import argparse
+    import hashlib
+    from neuro import keys
+    from neuro.sender import Config, Encryptor
+    from system.board.neuro import nv_replay as R
+    words, geom, _ = R.load(argparse.Namespace(synthetic=True, T=1024))
+    sk = keys.subkeys(hashlib.sha256(b"neuro-exp-master-0").digest()[:16], 1, 1, 0)
+    sid = keys.session_id(1, 1, 0)
+    cfg = Config(3, 6, 1024, geom)
+    ip = D.NvIP(backend)
+    ip.configure(sk, sid, cfg)
+    got = ip.push(words) + ip.flush()
+    enc = Encryptor(sk, sid, cfg)
+    return got, enc.push(words) + enc.flush()
+
+
+def test_max_rate_push_through_the_receive_ring(fake_pynq, tmp_path, monkeypatch):
+    """Bug #94: one push of a whole recording (many packets, the ring wrapping several times) is bit-exact, and the
+    ring is invalidated once per push / drain / wrap, not once per packet."""
+    calls = []
+    orig = Buf.invalidate
+    monkeypatch.setattr(Buf, "invalidate", lambda self: (calls.append(len(self)), orig(self))[1])
+    b = D.PynqBackend(tmp_path / "nv.bit", max_words=4096, max_packet_bytes=4096, ring_bytes=3 * 4096, quiet_s=0.0)
+    got, ref = _synthetic_run(b)
+    assert len(got) == len(ref) > 100
+    i = next((k for k, (g, e) in enumerate(zip(got, ref)) if g != e), None)
+    assert i is None, f"first mismatch at packet {i}"
+    assert len(calls) < len(ref) / 4, f"{len(calls)} invalidates for {len(ref)} packets"

@@ -176,6 +176,10 @@ class PynqBackend:
     before the first board run. Follows the paper-1 board lessons (software/system/board/pynq_driver.py):
       * cache: the input words are flushed and every received packet invalidated before it is read (the buffers
         from allocate() are cacheable; the DMA sees memory, the ARM its cache);
+      * receive ring (bug #94): each packet is one S2MM transfer (tlast ends it), written at the next 64-byte
+        aligned place of a ring of ring_bytes; packets are invalidated and copied out once per push / drain (or
+        when the ring wraps), not one by one, so the per-packet cost is one status read, one length read and
+        the next transfer;
       * no pynq channel.wait() without a deadline (it hung the first paper-1 board run, bug #32): `idle` is
         polled and a timeout raises with the DMA status registers;
       * the receive channel is never stopped mid-transfer: one S2MM transfer stays armed until a packet (tlast)
@@ -189,8 +193,11 @@ class PynqBackend:
     # pynq refuses a longer buffer (ValueError), so neither buffer may be larger (TESTING bug #86).
     DMA_MAX_BYTES = (1 << 23) - 1
 
+    ALIGN_WORDS = 16                       # 64 bytes: each packet starts on its own cache lines (32-byte lines)
+    DMA_ERR = 0x70                         # DMASR DMAIntErr | DMASlvErr | DMADecErr
+
     def __init__(self, bitfile, max_words=DMA_MAX_BYTES // 4, max_packet_bytes=1 << 20, fclk_mhz=None,
-                 timeout_s=5.0, quiet_s=0.05):
+                 timeout_s=5.0, quiet_s=0.05, ring_bytes=None):
         if 4 * max_words > self.DMA_MAX_BYTES or max_packet_bytes > self.DMA_MAX_BYTES:
             raise ValueError(f"max_words {max_words} ({4 * max_words} B) or max_packet_bytes {max_packet_bytes} "
                              f"exceeds one DMA transfer ({self.DMA_MAX_BYTES} B, c_sg_length_width 23)")
@@ -198,7 +205,10 @@ class PynqBackend:
         self.bitfile, self.fclk_mhz = bitfile, fclk_mhz
         self._load(verbose=True)
         self.inbuf = allocate(shape=(max_words,), dtype=np.uint32)
-        self.outbuf = allocate(shape=(max_packet_bytes // 4,), dtype=np.uint32)
+        self.pkt_words = max_packet_bytes // 4
+        ring_words = max(2 * self.pkt_words, (ring_bytes or 8 * max_packet_bytes) // 4)
+        self.outbuf = allocate(shape=(ring_words,), dtype=np.uint32)
+        self.pos, self.pending, self.ready = 0, [], []
         self.timeout_s, self.quiet_s = timeout_s, quiet_s
         self.armed = False
 
@@ -225,6 +235,7 @@ class PynqBackend:
         only way from the PS to clear LAST_SID / LAST_CTR, which SOFT_RST keeps by design (TESTING bug #91)."""
         self._load()
         self.armed = False
+        self.pos, self.pending, self.ready = 0, [], []
 
     def write(self, addr, value):
         self.ip.write(addr, value & 0xFFFFFFFF)
@@ -237,34 +248,55 @@ class PynqBackend:
                 f"S2MM_SR=0x{self.dma.mmio.read(self.S2MM_SR):08x}")
 
     def _arm(self):
-        if not self.armed:
-            self.dma.recvchannel.transfer(self.outbuf)
-            self.armed = True
+        if self.armed:
+            return
+        if self.pos + self.pkt_words > len(self.outbuf):  # wrap: every packet in the ring is complete, take them
+            self._harvest(self.ready)
+            self.pos = 0
+        self.dma.recvchannel.transfer(self.outbuf[self.pos:self.pos + self.pkt_words])
+        self.armed = True
 
-    def _take(self, out):
-        """Collect the packet of a completed receive transfer (if any) and arm the next one; True if one came."""
+    def _take(self, out=None):
+        """Note a completed receive transfer (one packet) in the ring and arm the next one; True if one came."""
         if not (self.armed and self.dma.recvchannel.idle):
             return False
-        self.dma.recvchannel.wait()                       # idle: returns at once, raises on a DMA error
+        sr = self.dma.mmio.read(self.S2MM_SR)
+        if sr & self.DMA_ERR:
+            raise RuntimeError(f"S2MM error ({self._regs()})")
         n = self.dma.mmio.read(self.S2MM_LENGTH)          # bytes of this packet (tlast ended the transfer)
-        if n % 4 or n > 4 * len(self.outbuf):
+        if n % 4 or n == 0 or n > 4 * self.pkt_words:
             raise RuntimeError(f"S2MM length {n} bytes: not a whole packet of 32-bit words ({self._regs()})")
-        view = self.outbuf[:n // 4]
-        view.invalidate()
-        out.append(np.array(view, dtype=np.uint32).tobytes())
+        self.pending.append((self.pos, n // 4))
+        a = self.ALIGN_WORDS
+        self.pos = -(-(self.pos + n // 4) // a) * a
         self.armed = False
         self._arm()
         return True
+
+    def _harvest(self, out):
+        """Invalidate the completed packets of the ring once and copy them out, in order."""
+        if self.pending:
+            lo, hi = self.pending[0][0], self.pending[-1][0] + self.pending[-1][1]
+            self.outbuf[lo:hi].invalidate()
+            for off, n in self.pending:
+                out.append(self.outbuf[off:off + n].tobytes())
+            self.pending = []
+        return out
+
+    def _flush_out(self, out):
+        out += self.ready
+        self.ready = []
+        return self._harvest(out)
 
     def _collect(self, out):
         """Receive packets until none completes for quiet_s (the encryptor holds the open packet until it closes)."""
         self._arm()
         t = time.monotonic()
         while True:
-            if self._take(out):
+            if self._take():
                 t = time.monotonic()
             elif time.monotonic() - t > self.quiet_s:
-                return out
+                return self._flush_out(out)
 
     def transfer(self, words):
         w = np.asarray(words, dtype=np.uint32)
@@ -278,12 +310,14 @@ class PynqBackend:
             self.dma.sendchannel.transfer(view)
             t0 = time.monotonic()
             while not self.dma.sendchannel.idle:          # receive while sending: packets must not back up
-                if not self._take(out) and time.monotonic() - t0 > self.timeout_s:
+                if self._take():
+                    t0 = time.monotonic()                 # progress: the deadline is for a stall, not the push
+                elif time.monotonic() - t0 > self.timeout_s:
                     raise TimeoutError(f"MM2S not finished after {self.timeout_s} s ({self._regs()})")
             self.dma.sendchannel.wait()
-        while self._take(out):                            # packets already complete; the rest come with the next
+        while self._take():                               # packets already complete; the rest come with the next
             pass                                          # push or drain() (the receive channel stays armed)
-        return out
+        return self._flush_out(out)
 
     def drain(self):
         return self._collect([])

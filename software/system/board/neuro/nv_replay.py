@@ -125,14 +125,18 @@ def main():
                 sent += 1
 
     t_wall0 = time.perf_counter()
-    parts = chunks(words, a.T)
-    t_rec0 = parts[0][0]
-    for start, part in parts:
-        if a.timed:
+    if a.timed:
+        parts = chunks(words, a.T)
+        t_rec0 = parts[0][0]
+        for start, part in parts:
             delay = (start - t_rec0) / 1e6 - (time.perf_counter() - t_wall0)
             if delay > 0:
                 time.sleep(delay)
-        emit(ip.push(part))
+            emit(ip.push(part))
+    else:
+        # max-rate: the whole recording in one push (the driver splits it at the DMA limit); the encryptor cuts the
+        # packets itself. One push per T-step cost ~2 ms of Python / DMA set-up per step on the board (bug #94).
+        emit(ip.push(words))
     emit(ip.flush())
     wall = time.perf_counter() - t_wall0
     # snapshot before the reference: the counters run while ENABLE is set, so CYCLES taken after the ARM has
