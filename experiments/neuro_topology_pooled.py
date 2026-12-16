@@ -4,7 +4,7 @@ Usage:
     python experiments/neuro_topology_pooled.py [--dataset eventreid --data <root>] [--T 1024] [--dt 20]
                                                 [--train 200] [--test 50] [--quick]
 
-Why (TCSVT review R2, after N4b). N4b attacks one packet at a time. Inside one packet a fixed permutation is only a
+Why (internal review R2, after N4b). N4b attacks one packet at a time. Inside one packet a fixed permutation is only a
 relabelling, so any per-packet attack scores the same on V2 as on the plaintext (N4b: plain = V2 = ideal). The
 attack that a fixed permutation would NOT survive pools evidence across packets: a seen address that always stands
 for the same pixel builds up co-activation counts with the addresses of its true neighbours. V2 derives fresh tables

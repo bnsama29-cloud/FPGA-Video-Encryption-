@@ -321,7 +321,7 @@ if "cpu" in RUN:
     for ds in ("eventreid", "dvsgesture", "nmnist"):
         sh(f"{sys.executable} experiments/neuro_adjacency_attack.py --dataset {ds} --data {DATA}/{ds} {q} "
            f"--out {OUT}/n4b/{ds}", f"N4b {ds}", want="wrote ")
-        # N4c (TCSVT R2): the pooled attack N4b cannot be, with a 'static' table ablation; run alone with
+        # N4c (internal review R2): the pooled attack N4b cannot be, with a 'static' table ablation; run alone with
         # ONLY="N4c eventreid,N4c dvsgesture,N4c nmnist"
         sh(f"{sys.executable} experiments/neuro_topology_pooled.py --dataset {ds} --data {DATA}/{ds} {q} "
            f"--out {OUT}/n4c/{ds}", f"N4c {ds}", want="wrote ")
@@ -329,7 +329,7 @@ if "cpu" in RUN:
            f"{q} --out {OUT}/n9/{ds}", f"N9 {ds}", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_perm_strength.py --dataset dvsgesture --data {DATA}/dvsgesture {q} "
        f"--out {OUT}/n8", "N8", want="wrote ")
-    # N18 (TCSVT): the standard encryption metrics (key sensitivity, NPCR/UACI, entropy, adjacent correlation) on
+    # N18 (standard metrics): the standard encryption metrics (key sensitivity, NPCR/UACI, entropy, adjacent correlation) on
     # the keyless count image; run alone with ONLY="N18 dvsgesture,N18 eventreid"
     for ds in ("dvsgesture", "eventreid"):
         sh(f"{sys.executable} experiments/neuro_standard_metrics.py --dataset {ds} --data {DATA}/{ds} {q} "

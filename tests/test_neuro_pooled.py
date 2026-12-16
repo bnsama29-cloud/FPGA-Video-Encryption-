@@ -1,4 +1,4 @@
-"""N4c pooled topology attack (TCSVT review R2): pooling co-activation over packets must find the layout when a
+"""N4c pooled topology attack (internal review R2): pooling co-activation over packets must find the layout when a
 seen address keeps its pixel (plain, one static table set) and must find nothing under V2's per-packet tables."""
 import json
 import subprocess

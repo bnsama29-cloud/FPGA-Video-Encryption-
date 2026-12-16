@@ -62,7 +62,7 @@ CANDIDATES = {   # fixed before the selection run (22 Nov 2026)
     # 200 epochs, random crop after zero padding by 1/12 of the size (shift 10 of 128); their 15 degree rotation is
     # not used.
     "G_anonynoise_rn50": dict(nb=5, arch="resnet50", epochs=200, shift=10, down=1, lr=1e-4, bs=32),
-    # Round 4, fixed 14 Dec 2026 (TCSVT review) after round 3 (best 0.814): rounds 1-3 all squeeze a whole ~6 s
+    # Round 4, fixed 14 Dec 2026 (internal review) after round 3 (best 0.814): rounds 1-3 all squeeze a whole ~6 s
     # recording into one input, which smears the gesture's motion over the time bins. Here each recording gives
     # n_win = 8 windows of win_us = 1 s, evenly spread (overlapping), each with 8 time bins at 64 x 64; every window
     # is a training sample with the recording's label, and a recording's prediction is the mean of its windows'
