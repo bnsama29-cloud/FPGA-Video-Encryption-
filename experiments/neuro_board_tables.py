@@ -36,6 +36,7 @@ def main():
         rows.append((r["recording"], r["mode"], "mock" if r["mock"] else "board", r["level"], r["T_us"],
                      r["words_in"], r["packets"], "yes" if r["bit_exact"] else f"NO {r['first_mismatch']}",
                      (r["pl_words_per_s"] or 0) / 1e6 if not r["mock"] else "-",
+                     (r.get("pl_busy_words_per_s") or 0) / 1e6 if not r["mock"] else "-",
                      r["end_to_end_words_per_s"] / 1e6, share("IN_WAIT"), share("OUT_STALL"), share("TABLE_WAIT"),
                      share("KS_WAIT")))
     data = {"first_contact": fc, "replays": runs, "meta": C.meta(a)}
@@ -45,8 +46,11 @@ def main():
         md += [f"First contact ({'mock' if fc['mock'] else 'board'}): VERSION {fc['version']}, build {fc['build']}, "
                f"{ok}/{len(fc['cases'])} cases bit-exact.", ""]
     md.append(C.table(["recording", "mode", "backend", "level", "T µs", "words in", "packets", "bit-exact",
-                       "PL Mwords/s", "end-to-end Mwords/s", "IN_WAIT", "OUT_STALL", "TABLE_WAIT", "KS_WAIT"], rows)
+                       "PL Mwords/s", "PL busy Mwords/s", "end-to-end Mwords/s", "IN_WAIT", "OUT_STALL", "TABLE_WAIT", "KS_WAIT"], rows)
               if rows else "No replay found: run software/system/board/neuro/nv_replay.py on the board first.")
+    md += ["", "PL Mwords/s: WORDS_IN over CYCLES since ENABLE (includes the clocks the encryptor waited for the ARM "
+           "to send input, IN_WAIT); PL busy Mwords/s: over CYCLES - IN_WAIT, the fabric's rate while it has input; "
+           "end-to-end: words over the ARM's wall time (Python driver + DMA)."]
     C.write("n10", "board_tables", data, "\n".join(md), a.dir)
 
 
