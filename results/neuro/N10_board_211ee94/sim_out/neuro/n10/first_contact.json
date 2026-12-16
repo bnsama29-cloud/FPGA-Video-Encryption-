@@ -1,0 +1,39 @@
+{
+ "version": "4e560151",
+ "build": {
+  "pad": true,
+  "U": 2,
+  "L": 1
+ },
+ "mock": false,
+ "cases": {
+  "dvsgesture_v0": {
+   "pass": true,
+   "detail": "8 packets, 285 words"
+  },
+  "dvsgesture_v3": {
+   "pass": true,
+   "detail": "8 packets, 285 words"
+  },
+  "dvsgesture_v4": {
+   "pass": true,
+   "detail": "8 packets, 285 words"
+  },
+  "pad_floor_v3": {
+   "pass": true,
+   "detail": "6 packets, 298 words"
+  },
+  "input_rules_v3": {
+   "pass": true,
+   "detail": "4 packets, 91 words"
+  },
+  "jump_halt_v3": {
+   "pass": true,
+   "detail": "6 packets, 123 words"
+  },
+  "commit_new_epoch": {
+   "pass": true,
+   "detail": "16 packets, 513 words"
+  }
+ }
+}
