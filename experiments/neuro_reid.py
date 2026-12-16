@@ -32,7 +32,7 @@ Protocol (fixed before the run; "basic" 22 Nov 2026, "strong" and DVS Gesture 23
     (128 x 128), 40 epochs, 20 frames per recording. A first strong version that added the batch-hard triplet loss
     of both papers (AdamW 1e-3, float16) collapsed to one embedding on Event-ReId, and a Bag-of-Tricks variant
     (BNNeck, Adam 3.5e-4) trained worse than cross-entropy alone on a synthetic check; both were dropped (bug #82).
-  * orderfree (14 Dec 2026, TCSVT review): per 1024 µs packet, each distinct address becomes a feature tuple (events,
+  * orderfree (14 Dec 2026, internal review): per 1024 µs packet, each distinct address becomes a feature tuple (events,
     ON fraction, first / last time, span, packet size) with no address value in it (set_input); a Deep Sets network
     pools them per packet (mean + max), a 1-D convolution runs over the packets, and mean + max pooling over time gives
     a 512-d embedding (OrderFreeNet). It is the strongest attacker that uses what V2 provably leaves: everything but
@@ -65,7 +65,7 @@ RECIPES = {
     # the recording (needs --e2vid-repo / --e2vid-ckpt), one grey channel, then the same ResNet-50 (23 Nov)
     "e2vid": {"bins": 1, "down": {"eventreid": 2, "dvsgesture": 1, "synthetic": 2}, "epochs": 40, "lr": 1e-4,
               "per_file": 20, "input": "e2vid"},
-    # order-free attacker (14 Dec, TCSVT review R3): ignores addresses entirely; see set_input() and OrderFreeNet
+    # order-free attacker (14 Dec, internal review R3): ignores addresses entirely; see set_input() and OrderFreeNet
     "orderfree": {"bins": 1, "down": {"eventreid": 1, "dvsgesture": 1, "synthetic": 1}, "epochs": 40, "lr": 1e-3,
                   "per_file": 20, "input": "orderfree"},
 }

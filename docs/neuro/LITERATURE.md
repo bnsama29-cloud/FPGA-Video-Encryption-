@@ -116,7 +116,7 @@ implements event encryption on an FPGA (lit_event_encryption §2, lit_privacy_at
 result, not a proof of absence: rerun the IEEE Xplore and Scopus query ("event camera" AND (encrypt* OR
 authenticat*)) before submission.
 
-## 7. Masked Ascon hardware (added 14 Dec 2026, TCSVT review)
+## 7. Masked Ascon hardware (added 14 Dec 2026, internal review)
 
 | Key | Reference | Status | How verified |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-"""N12 order-free attacker (TCSVT review R3): set_input must not depend on address values, and must report
+"""N12 order-free attacker (internal review R3): set_input must not depend on address values, and must report
 per-address counts, polarity and timing exactly. The network itself needs PyTorch (Kaggle / laptop)."""
 import sys
 from pathlib import Path
