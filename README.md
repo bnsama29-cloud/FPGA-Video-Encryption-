@@ -1,9 +1,19 @@
-# Playable but Private: in-encoder selective encryption with Ascon-AEAD128 for MJPEG video on an FPGA SoC
+# Ascon-AEAD128 video encryption in programmable logic: MJPEG and event-camera streams
 
-Samarth B N, Vijaysurya B S, Rishab H R, Aravind R, Suhas V J and Chethana G, RV College of Engineering,
-Bengaluru. This repository contains the hardware design, the golden model it is verified against, the
-system and attack experiments, the board software for the PYNQ-Z2, and every measured result together with
+Samarth B N, Vijaysurya B S, Rishab H R, Aravind R, Suhas V J, Chethana Anand and Deepika Prabhakar,
+Department of Electronics and Communication Engineering, RV College of Engineering, Bengaluru.
+
+This repository holds two hardware designs for the PYNQ-Z2 (Zynq-7020) that share one Ascon-AEAD128 core
+(NIST SP 800-232), key exchange and nonce layout. For each it contains the RTL, the Python golden model the RTL
+is verified against bit for bit, the experiments, the board software, and every measured result together with
 the script that produced it.
+
+| Design | What it protects | Start here |
+|---|---|---|
+| **Playable but Private** (IEEE ICCE 2027) | MJPEG video: selective encryption inside the JPEG entropy coder, output stays a valid JPEG | this page |
+| **Event-camera encryptor** | Event-camera (DVS) streams: authenticated, format-preserving encryption of EVT 2.0, one event per clock | [Event-camera encryptor](#event-camera-encryptor) below and `docs/neuro/README.md` |
+
+Manuscripts are not kept in this repository.
 
 ## In one paragraph
 
@@ -140,6 +150,50 @@ Every script has `--help`.
 `docs/INTERFACES.md` specifies the handshake convention, the AXI4-Lite register map, the nonce layout, the
 tag, the keystream order and the JPEG container (contract v2 for the single pipeline, v3 for the lane
 encoder).
+
+## Event-camera encryptor
+
+A sensor-side encryptor for event-camera streams. It cuts an EVT 2.0 word stream into 1024 µs packets, protects
+each packet at one of five levels and appends a 16-byte Ascon-AEAD128 tag per packet. At V1–V3 the payload stays a
+valid EVT 2.0 stream with the original event count, so recorders and rate monitors without the key keep working.
+
+| Level | Protects | Payload stays EVT 2.0 |
+|---|---|---|
+| V0 | nothing (tag only) | yes |
+| V1 | polarity | yes |
+| V2 | pixel addresses: keyed eight-round mixed-radix Feistel network on Z_W × Z_H, fresh tables every packet | yes |
+| V3 | V2 + polarity + low six timestamp bits; optional dummy-event padding | yes |
+| V4 | whole payload with Ascon-AEAD128 (baseline) | no |
+
+Because every Feistel round adds modulo the sensor width or height, the permutation never leaves the sensor's
+address range: no cycle walking, a fixed latency of 16 clocks and one event per clock.
+
+| What | Where |
+|---|---|
+| Design contract: threat model, packet layout, keys and nonces, receiver rules, register map, experiments and their pass criteria | `docs/neuro/DESIGN.md` |
+| Golden model (sender, receiver, Feistel, padding) and reimplemented baselines (Du 2021, Zhang 2024) | `software/neuro/` |
+| RTL (`nv_top` and its blocks) and cocotb testbenches | `hardware/rtl/neuro/`, `hardware/tb/neuro/` |
+| Vivado flow (post-route, power, block design) | `hardware/vivado/neuro/run_vivado_neuro.py` |
+| PYNQ-Z2 driver, first contact, replay | `software/system/board/neuro/` |
+| One script per experiment | `experiments/neuro_*.py` (table in `experiments/README.md`) |
+| Every finished run, with commit, command and SHA-256 manifest | `results/neuro/` (its README lists each run) |
+
+Headline results, each from a script in `results/neuro/`:
+
+* Post-route on the xc7z020 (`N2_vivado_169f7e3`): the permutation takes 389 LUTs at 123.3 MHz against 1046 LUTs
+  for a cycle-walking baseline (`N2c_walk_mask_b205ad2`); the complete encryptor with two Ascon rounds per clock
+  authenticates 82.5 million events per second at 103.1 MHz.
+* PYNQ-Z2 board (`N10_board_211ee94`): 7/7 first-contact cases and every DMA replay bit-exact against the model;
+  72.5–84.8 million words per second while input is offered.
+* Event-ReId person re-identification (`N12_reid_22819cb`): rank-1 23.4 % on the clear stream, 6.9 % on V3
+  (chance about 9 %); reconstruction from V2/V3 is worse than a predictor that sees only the event counts
+  (`B_N3_3c2bfe5`).
+* Active attacks (`A_full`): injection, bit flips, replay, splice, downgrade and flooding detected in 200 of 200
+  trials each.
+
+Run the model and RTL tests with `make test` (Icarus Verilog 12); the GPU experiments run on Kaggle with
+`software/system/kaggle/kaggle_neuro.py`, and `software/scripts/get_events.py` downloads the public datasets
+(Event-ReId, DVS Gesture, N-MNIST) with checksums. No recording of a person is stored in this repository.
 
 ## Data and privacy
 
