@@ -321,10 +321,19 @@ if "cpu" in RUN:
     for ds in ("eventreid", "dvsgesture", "nmnist"):
         sh(f"{sys.executable} experiments/neuro_adjacency_attack.py --dataset {ds} --data {DATA}/{ds} {q} "
            f"--out {OUT}/n4b/{ds}", f"N4b {ds}", want="wrote ")
+        # N4c (TCSVT R2): the pooled attack N4b cannot be, with a 'static' table ablation; run alone with
+        # ONLY="N4c eventreid,N4c dvsgesture,N4c nmnist"
+        sh(f"{sys.executable} experiments/neuro_topology_pooled.py --dataset {ds} --data {DATA}/{ds} {q} "
+           f"--out {OUT}/n4c/{ds}", f"N4c {ds}", want="wrote ")
         sh(f"{sys.executable} experiments/neuro_overhead.py --dataset {ds} --data {DATA}/{ds} {N9_LIMIT.get(ds, '')} "
            f"{q} --out {OUT}/n9/{ds}", f"N9 {ds}", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_perm_strength.py --dataset dvsgesture --data {DATA}/dvsgesture {q} "
        f"--out {OUT}/n8", "N8", want="wrote ")
+    # N18 (TCSVT): the standard encryption metrics (key sensitivity, NPCR/UACI, entropy, adjacent correlation) on
+    # the keyless count image; run alone with ONLY="N18 dvsgesture,N18 eventreid"
+    for ds in ("dvsgesture", "eventreid"):
+        sh(f"{sys.executable} experiments/neuro_standard_metrics.py --dataset {ds} --data {DATA}/{ds} {q} "
+           f"--out {OUT}/n18/{ds}", f"N18 {ds}", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_active_attacks.py --dataset nmnist --data {DATA}/nmnist {q} "
        f"--out {OUT}/n7", "N7", want="wrote ")
     sh(f"{sys.executable} experiments/neuro_fpe_utility.py --dataset eventreid --data {DATA}/eventreid {N11_LIMIT} {q} "
@@ -439,8 +448,13 @@ def n6_args(quick, seeds):
 N6_S = GPU_S if QUICK else DEADLINE_S
 if "n6sel" in RUN:
     for ds in n6_datasets(os.environ.get("N6_DATASETS")):
+        # env N6SEL_CANDIDATES (space-separated CANDIDATES names, e.g. "H_rn18_win8"): only those (14 Dec 2026)
+        cand = os.environ.get("N6SEL_CANDIDATES", "").split()
+        if any(not re.fullmatch(r"[A-Za-z0-9_]+", c) for c in cand):
+            raise SystemExit(f"N6SEL_CANDIDATES {cand}: names of CANDIDATES only")
         sh(f"{sys.executable} experiments/neuro_n6_select.py --dataset {ds} --data {DATA}/{ds} "
-           f"{'--quick' if QUICK else ''} --out {OUT}/n6sel/{ds}", f"N6 select {ds}", limit=GPU_S, want="wrote ")
+           f"{'--quick' if QUICK else ''} {'--candidates ' + ' '.join(cand) if cand else ''} --out {OUT}/n6sel/{ds}",
+           f"N6 select {ds}", limit=GPU_S, want="wrote ")
         checkpoint()
 
 N6X_VIEWS = {"N_bins8": '"V2" "V3" "Du 2021" "Zhang 2024"', "N_ts3": '"V2" "V3" "Du 2021" "Zhang 2024"',

@@ -858,7 +858,7 @@ The model is the referee. It is pure Python plus numpy and imports only `model.a
 | `neuro/datasets.py` | `load_nmnist(root, split)`, `load_dvsgesture(root, split)` (Tonic 1.7.0, official train/test files), `load_eventreid(root, split)` (format read from the dataset files in the QUICK run), returning `(events, label, group, Geometry)` where `group` is the recording/subject id used for cluster statistics; `manifest(root) -> dict` (SHA-256 per file); `cache_counts(dataset, out_npz)` (per-bucket counts for N5, so the laptop never needs Tonic) |
 | `neuro/baselines/du2021.py` | reimplementation of [`du2021sensors`] with **its own 2D-SIMM generator** (default) from the equations in `docs/neuro/BASELINES.md`; variant `ascon_keyed=True`, labelled "Ascon-keyed Du", used only in N7/N9 |
 | `neuro/baselines/zhang2024.py` | reimplementation of [`zhang2024nce`] (noise-event mask + `p XOR (szudzik mod 2)`), from the construction written in BASELINES.md. The unspecified key function ρ is instantiated with our Ascon keystream and labelled as such (Zhang leaves ρ open, so there is no "own" generator to use) |
-| `neuro/attacks.py` | active attacks on packet bytes: `inject, replay, delete, delete_tail, reorder, splice, downgrade, flood, epoch_jump` (§1.4). The same functions run on the Du and Zhang outputs, which carry no tag. Passive: `polarity_collapse(events)`, `event_count_frame(events, geom)`, `time_surface(events, geom)`, `adjacency_embed(events, dt_us, k)` (N4b) |
+| `neuro/attacks.py` | active attacks on packet bytes: `inject, replay, delete, delete_tail, reorder, splice, downgrade, flood, epoch_jump` (§1.4). The same functions run on the Du and Zhang outputs, which carry no tag. Passive: `polarity_collapse(events)`, `event_count_frame(events, geom)`, `time_surface(events, geom)`, `coactivation_graph(events, dt_us, k)`, `adjacency_embed(events, dt_us, k)`, `top_partner_precision`, `neighbour_availability` (N4b) |
 | `neuro/stats.py` | `bootstrap_ci(values, n=2000, seed=0)`, `mean_ci(v)` (Student-t), `cluster_bootstrap_ci(values, groups, n=2000, seed=0)` (resamples whole groups), `paired_bootstrap_diff(a, b, groups, n=2000, seed=0)`, `clopper_pearson(k, n, alpha=0.05)`, `mi_plugin_mm(x, y)` (plug-in MI with Miller-Madow correction), `mi_perm_null(x, y, n=200, seed=0)`: one shared copy, not a fourth copy (repo_experiments §1) |
 | `neuro/voxel.py` | `voxel_grid(events, B=5, H, W)`, matching `events_to_voxel_grid` of E2VID (5 bins, bilinear in time, polarity ±1); cross-checked against upstream in N3 |
 | `neuro/cycle_model.py` | timed replay of real traces into a model of nv_xor / Feistel / FIFO / tag (parameters L, U, FIFO depth, fill_clk), returning occupancy, drops and latency; checked against N1 RTL simulation on the §7.2 vectors |
@@ -924,7 +924,7 @@ clusters, CI method) and `.md` (the paper table). Finished runs are copied uncha
 | (iv) authenticated throughput X | N2, N10 | Mev/s | claim "≥ 1 word/clk authenticated" only if the U = 4 build has WNS ≥ 0 at 100 MHz; otherwise state the measured X | restate X |
 | P1: V2/V3 defeat reconstruction on real events | N3, N4, N4b | best attack per window vs control (f), paired cluster bootstrap | upper 95 % bound of (SSIM_attack − SSIM_control(f)) < 0.05 on every dataset that passes the validity gate | report as a leak, with the level and T at which it appears |
 | P2: V1 is not private | N3 | event-count image + YuNet / classifier | reported, expected to leak | (none: this is a stated limitation) |
-| P3: layout leak via adjacency | N4b | recovered 4-neighbour fraction | none; the result sets the T default and the limitation text | lower the default T or state the rate limit |
+| P3: layout leak via adjacency | N4b | recovered 4-neighbour fraction and top-partner precision, each next to its chance level (`random` view, analytic chance), with neighbour availability as the ceiling | none; the result sets the T default and the limitation text | lower the default T or state the rate limit |
 | U: utility with key, none without | N6 | accuracy (ii) − chance, CI | gates of §8.2 N6 met; result reported as is | (none) |
 | FPE worth it | N11 | keyless utility kept by V1-V3 and lost by V4 + pad | at least one keyless function with AUC within 0.05 of plaintext | reframe V1-V3 as "compatible transport" |
 
@@ -987,6 +987,19 @@ Laplacian eigenmap to 2D, align it to the true (x, y) by Procrustes, and report 
 N9). Control: Knuth-shuffle ideal permutation (§4.4), which tells whether a leak belongs to V2 in principle.
 Data: Event-ReId, DVS Gesture, N-MNIST, v2e-lite CIF. The result is stated as a limitation or as a constraint on
 the T default (§8.1 P3).
+
+**N4c `neuro_topology_pooled.py`**, L (CPU), added 14 Dec 2026 for TCSVT review R2. Inside one packet a fixed
+permutation is only a relabelling, so N4b scores plain and V2 alike by construction. N4c pools co-activation counts
+over the first 200 packets of each recording, links every seen address to its most frequent partner and scores the
+links on the next 50 packets (precision, its chance, coverage). Views: plain, static (the tables of packet 0 for
+every packet: a design without per-packet tables), V2 and an ideal fresh relabelling per packet. Expected: plain
+and static well above chance, V2 at the ideal level; that is what the per-packet table refresh buys.
+
+**N18 `neuro_standard_metrics.py`**, L (CPU), added 15 Dec 2026 for TCSVT: accepted TCSVT encryption papers
+report key space, key sensitivity, NPCR/UACI, entropy and adjacent correlation. N18 computes them on the event-count
+image a keyless observer accumulates (busiest 200 ms of each recording), between master keys one bit apart, and
+checks that the right key decrypts exactly. These describe the ciphertext; what can be learnt from it is N3, N4,
+N6 and N12. Kaggle: PART A, `ONLY="N18 dvsgesture,N18 eventreid"`.
 
 **N5 `neuro_leakage.py`**, K for data loading (Tonic), L for the analysis on cached `.npz` counts
 (`neuro.datasets.cache_counts`), so the laptop never needs Tonic on Python 3.14. What do event rate, motion
@@ -1148,11 +1161,19 @@ the `DATA_ZIP` zip on Google Drive (only that 0.5 MB member is read).
 5. Authenticated latency is about T, because verify-then-use must wait for the tag.
 6. EVT 2.0 is the GenX320's format; the IMX636 needs an unpacker (§2.2). Real-sensor event rates beyond the
    DAVIS346 class exceed one lane at 100 MHz. The wire bytes are not an EVT 2.0 stream; only extracted payloads
-   are.
+   are. Format preservation is shown for EVT 2.0 only; EVT 3.0 (the IMX636 default at high rates) codes addresses
+   relative to the previous event, so word-local encryption does not apply to it. What N11 shows is weaker:
+   V2 ciphertext events (extracted without the key) re-encoded as EVT 3.0 are 0.9 % larger than plain (45,181,094 vs 44,781,562 bytes,
+   `results/neuro/N11_v2_9a58dfa`); in-line EVT 3.0 encryption is not built.
 7. DVS Gesture in Tonic has ms timestamps, so V3 results on it are trivial. N-MNIST, Event-ReId and v2e-lite give
    real µs timing.
 8. v2e-lite has no noise or bandwidth model. Privacy claims rest on Event-ReId (real events).
 9. Deletion of the tail of a stream is detected only as `truncated` / `stall`, not located.
+10. Side-channel results are pre-silicon: N16 is a simulated TVLA and PROLEAD a glitch-aware simulation, no
+    measured traces. Bug #84 (glitch leak of the textbook DOM S-box whose AND operands share a variable) is a known
+    pitfall, not a finding: the protected Ascon implementations documented by GMU ATHENa add a register layer "to avoid glitchy
+    dependent inputs of indep-DOM-AND gates" (LITERATURE §7). Present the 7-AND S-box as an alternative fix
+    that needs no extra register layer, and cite that prior art.
 
 ### 9.3 Open questions
 
@@ -1232,6 +1253,12 @@ over every paper-2 step.
 | 2026-11-23 | N14, masking cost, N12 e2vid | `experiments/neuro_reduced_rounds.py` (exact known-plaintext attacks on r = 1-3 within a packet); `nv_ascon_round_dom.v` (first-order DOM-indep Ascon round, functional check against the model only; area via `run_vivado_neuro.py --steps mask`) next to `nv_ascon_round_reg.v`; `neuro_reid.py --recipe e2vid` (reconstruct-then-identify attacker) |
 | 2026-11-23 | N15, N6x ideal | `experiments/neuro_margin.py` (single-packet distinguisher by rounds at N8's per-packet budgets); N6 view `ideal` (fresh uniform permutation per packet window, V2 otherwise) and config `N_bins8_ideal` (Kaggle `STEPS=n6x N6X_CONFIGS=N_bins8_ideal`) |
 | 2026-11-23 | N16 | `experiments/neuro_tvla_sim.py`: simulated first-order TVLA (HW + HD per register, no glitches) of `nv_ascon_round_dom` against `nv_ascon_round_reg`; measured traces and a glitch-aware check (PROLEAD) remain open |
+| 2026-12-14 | N4b (TCSVT review) | chance level (`random` view), `ideal` relabelling for every sensor size, top-partner linker with analytic chance and neighbour availability (ceiling of any within-packet attack); TESTING bug #85. The attacker sees addresses only as labels, so plain, V2, shuffle and ideal must agree up to tie-breaking: N4b measures V2's timing leak, not a Feistel weakness |
+| 2026-12-14 | N12 orderfree (TCSVT review) | `neuro_reid.py --recipe orderfree`: per-packet set features without address values (`set_input`) and a Deep Sets + temporal-conv network (`OrderFreeNet`); the permutation-invariant attacker a reviewer asks for. Kaggle: `STEPS=n12 N12_ARGS='--recipe orderfree --views V2 V3 "counts only"'` |
+| 2026-12-14 | N6 selection round 4 (TCSVT review) | candidate `H_rn18_win8`: 8 windows of 1 s per DVS Gesture recording (8 time bins, 64 x 64, ResNet-18), each window a training sample, recording prediction = mean of window logits (`windows_of`, 5-D inputs in `fit_eval` / `evaluate`). Fixed before running; chosen only if it wins on the held-out training users (`neuro_n6_select.py --candidates H_rn18_win8`) |
+| 2026-12-14 | N4c (TCSVT review) | `neuro_topology_pooled.py`: the cross-packet pooled attack N4b cannot be, with a `static` table ablation; expected: plain and static far above chance, V2 at the ideal level. Kaggle: PART A, `ONLY="N4c eventreid,N4c dvsgesture,N4c nmnist"` |
+| 2026-12-14 | N6 DVS Gesture model | `H_rn18_win8` won round 4 with 0.955 / 0.946 on the 5 held-out training users (mean 0.950, best previous 0.814); copied into `CONFIG["dvsgesture"]` with its table `results/neuro/N6sel_dvs_r4_7047eb5`. Best of 8 candidates over 4 rounds on the same users, so the held-out figure is optimistic; the 0.90 gate is judged on the test split by the full N6 run |
+| 2026-12-15 | N18 (TCSVT) | `neuro_standard_metrics.py`: standard encryption metrics (key sensitivity, NPCR/UACI, entropy, adjacent correlation) per level on the keyless count image. Kaggle: PART A, `ONLY="N18 dvsgesture,N18 eventreid"` |
 
 ---
 

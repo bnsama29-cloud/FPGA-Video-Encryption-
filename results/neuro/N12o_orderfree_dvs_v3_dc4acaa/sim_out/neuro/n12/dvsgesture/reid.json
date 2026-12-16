@@ -1,0 +1,164 @@
+{
+ "results": {
+  "clear": {
+   "cipher_trained": {
+    "rank1": [
+     0.25,
+     0.2803030303030303,
+     0.2727272727272727
+    ],
+    "map": [
+     0.2094295688875773,
+     0.20808845971684223,
+     0.20789512373026273
+    ]
+   },
+   "clear_trained": null
+  },
+  "V3": {
+   "cipher_trained": {
+    "rank1": [
+     0.29924242424242425,
+     0.2878787878787879,
+     0.29545454545454547
+    ],
+    "map": [
+     0.21169407546487376,
+     0.20827897797646955,
+     0.21005749573132126
+    ]
+   },
+   "clear_trained": {
+    "rank1": [
+     0.3068181818181818,
+     0.3068181818181818,
+     0.3106060606060606
+    ],
+    "map": [
+     0.20749816471303673,
+     0.20503147169317015,
+     0.2049913394495473
+    ]
+   }
+  }
+ },
+ "train_ids": [
+  "user01",
+  "user02",
+  "user03",
+  "user04",
+  "user05",
+  "user06",
+  "user07",
+  "user08",
+  "user09",
+  "user10",
+  "user11",
+  "user12",
+  "user13",
+  "user14",
+  "user15",
+  "user16",
+  "user17",
+  "user18",
+  "user19",
+  "user20",
+  "user21",
+  "user22",
+  "user23"
+ ],
+ "test_ids": [
+  "user24",
+  "user25",
+  "user26",
+  "user27",
+  "user28",
+  "user29"
+ ],
+ "test_samples": 264,
+ "dataset": "dvsgesture",
+ "recipe": "orderfree",
+ "input_shape": [
+  256,
+  64,
+  7
+ ],
+ "epochs": 40,
+ "gallery": "anonynoise",
+ "meta": {
+  "commit": "dc4acaaa6b3d40cf2de4db91afac68e3a9b81ed1",
+  "date": "2026-12-15 15:09:16",
+  "argv": [
+   "--dataset",
+   "dvsgesture",
+   "--data",
+   "/kaggle/temp/kneuro_data/dvsgesture",
+   "--recipe",
+   "orderfree",
+   "--views",
+   "V3",
+   "--out",
+   "/kaggle/working/repo/sim_out/neuro/n12/dvsgesture"
+  ],
+  "inputs": {},
+  "args": {
+   "dataset": "dvsgesture",
+   "data": "/kaggle/temp/kneuro_data/dvsgesture",
+   "limit": null,
+   "seed": 0,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "views": [
+    "V3"
+   ],
+   "recipe": "orderfree",
+   "per_file": null,
+   "epochs": null,
+   "train_persons": 22,
+   "workers": 4,
+   "e2vid_repo": null,
+   "e2vid_ckpt": null,
+   "quick": false,
+   "out": "/kaggle/working/repo/sim_out/neuro/n12/dvsgesture"
+  },
+  "synthetic": false,
+  "device": "cuda"
+ },
+ "train_persons": [
+  "user01",
+  "user02",
+  "user03",
+  "user04",
+  "user05",
+  "user06",
+  "user07",
+  "user08",
+  "user09",
+  "user10",
+  "user11",
+  "user12",
+  "user13",
+  "user14",
+  "user15",
+  "user16",
+  "user17",
+  "user18",
+  "user19",
+  "user20",
+  "user21",
+  "user22",
+  "user23"
+ ],
+ "test_persons": [
+  "user24",
+  "user25",
+  "user26",
+  "user27",
+  "user28",
+  "user29"
+ ],
+ "test_frames": 264
+}

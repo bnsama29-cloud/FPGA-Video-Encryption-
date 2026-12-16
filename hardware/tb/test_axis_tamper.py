@@ -73,6 +73,21 @@ async def gap(dut, n=12, trig=False):
     await ClockCycles(dut.clk, n)
 
 
+def must_change(frame):
+    """True when the RTL is bound to change this frame whatever target beat (1..15) and bit the LFSR picks.
+
+    The injector tries byte 0 of every beat from its target on (and always the last beat); it skips a byte that
+    is 0xFF, that one flip would turn into 0xFF, or that follows 0xFF. The hardest target is beat 15, so the
+    frame must have a safe byte 0, for every bit, in beat 15 or later or in the last beat. A shorter frame, or one
+    whose late beats all start with a marker byte, may legally pass unchanged (the shot then waits)."""
+    starts = [k for k in range(15, (len(frame) + 3) // 4)] + [(len(frame) - 1) // 4]
+    for bit in range(8):
+        if not any(k >= 1 and frame[4 * k] != 0xFF and (frame[4 * k] ^ (1 << bit)) != 0xFF
+                   and frame[4 * k - 1] != 0xFF for k in starts):
+            return False
+    return True
+
+
 def diff(frame, got, fi):
     d = [(i, a ^ b) for i, (a, b) in enumerate(zip(frame, got)) if a != b]
     assert len(got) == len(frame), f"frame {fi}: length {len(got)} != {len(frame)}"
@@ -113,9 +128,9 @@ async def tamper_injector(dut):
         n = diff(f, await send_frame(dut, rng, f), fi)
         if not pending:
             assert n == 0, f"frame {fi} changed without a trigger"
-        elif len(f) >= 100:
-            # beats 1..15 are targets and every later beat is tried until byte 0 is safe: a long frame
-            # always has one (a short one may not: the shot then waits for the next frame)
+        elif must_change(f):
+            # beats 1..15 are targets and every later beat is tried until byte 0 is safe (bug #89: a frame
+            # length alone does not guarantee a safe beat; a short one, or late marker bytes, make the shot wait)
             assert n == 1, f"frame {fi} ({len(f)} bytes): trigger pending, nothing changed"
         if n:
             pending = 0
@@ -124,14 +139,18 @@ async def tamper_injector(dut):
     assert int(dut.tampered_frames.value) == changed_total, \
         f"counter {int(dut.tampered_frames.value)} != frames changed {changed_total}"
 
-    # 3. continuous: every frame with a safe beat changes in exactly one bit
+    # 3. continuous: every frame with a safe beat for any target changes in exactly one bit
     dut.sw.value = 0b11
+    n_must = 0
     for fi in range(20):
         await gap(dut)
         f = make_frame(rng, rng.randint(60, 900))
         n = diff(f, await send_frame(dut, rng, f), fi)
-        assert n == 1, f"continuous mode: frame {fi} ({len(f)} bytes) not changed"
+        if must_change(f):
+            n_must += 1
+            assert n == 1, f"continuous mode: frame {fi} ({len(f)} bytes) not changed"
         changed_total += n
+    assert n_must >= 15, f"only {n_must} of 20 continuous-mode frames were checked"
     await ClockCycles(dut.clk, 2)
     assert int(dut.tampered_frames.value) == changed_total
     assert int(dut.led.value) & 0b0101 == 0b0101, "LED0 (enabled) and LED2 (continuous) must be on"

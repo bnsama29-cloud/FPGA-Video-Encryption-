@@ -95,7 +95,8 @@ def test_hw_table_shows_the_strategy(tmp_path):
         d.mkdir()
         if impl:
             (d / "impl.txt").write_text(impl + "\n")
-    p = subprocess.run([sys.executable, "experiments/neuro_hw_tables.py", "--dir", str(tmp_path), "--out", str(tmp_path)],
+    p = subprocess.run([sys.executable, "experiments/neuro_hw_tables.py", "--dir", str(tmp_path), "--out", str(tmp_path),
+                        "--overlay", str(tmp_path / "no_overlay")],
                        cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert p.returncode == 0, p.stdout + p.stderr
     builds = {b["build"]: b["impl"] for b in json.loads((tmp_path / "hw_tables.json").read_text())["builds"]}

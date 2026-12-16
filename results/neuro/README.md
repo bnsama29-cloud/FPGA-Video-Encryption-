@@ -35,3 +35,12 @@ One folder per finished run, copied unchanged by `software/scripts/save_kaggle_n
 | `N16_tvla_sim_3ee7bff/` | none (cloud workspace, `experiments/neuro_tvla_sim.py`) | 3ee7bff |
 | `N17_prolead_3ee7bff/` | none (cloud workspace, `experiments/neuro_prolead.py`, PROLEAD) | 3ee7bff |
 | `N12e_er_deb9c4d/` | `samarthhhhium/neuro-paper2-n12e-er` | deb9c4d |
+| `N6sel_dvs_r4_7047eb5/` | `samarthhhhium/neuro-pr71-n6sel-win8` | 7047eb5 |
+| `N4b_topology_dc4acaa/` | `samarthbnsul/neuro-pr71-n4b` | dc4acaa |
+| `N6_dvs_v4_18b2a91/` | `samarthhhhium/neuro-pr71-n6-dvs` | 18b2a91 |
+| `N12o_orderfree_er_dc4acaa/` | `samarthium/neuro-pr71-n12-orderfree` | dc4acaa |
+| `N12o_orderfree_dvs_counts_dc4acaa/` | `samarthium/neuro-pr71-n12-dvs-counts` | dc4acaa |
+| `N12o_orderfree_dvs_dc4acaa/` | `samarthbnsul/neuro-pr71-n12-dvs (version 1; timed out after clear and V2)` | dc4acaa |
+| `N4c_pooled_71f780d/` | `samarthbnsul/neuro-pr71-n4c` | 71f780d |
+| `N18_std_bc92b33/` | `samarthium/neuro-pr71-n18` | bc92b33 |
+| `N12o_orderfree_dvs_v3_dc4acaa/` | `samarthbnsul/neuro-pr71-n12-dvs (version 2; V3 only)` | dc4acaa |

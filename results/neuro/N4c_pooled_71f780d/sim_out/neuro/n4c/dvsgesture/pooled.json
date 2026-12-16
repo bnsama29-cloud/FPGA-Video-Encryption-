@@ -1,0 +1,132 @@
+{
+ "results": [
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "plain",
+   "packets": 986,
+   "train_packets_mean": 200.0,
+   "clusters": 6,
+   "precision": [
+    0.020396943038930866,
+    0.009458824180078535,
+    0.031206008461822417
+   ],
+   "chance": [
+    0.00765775702201623,
+    0.006560717622389171,
+    0.009280760629094746
+   ],
+   "coverage": [
+    0.04445015495960874,
+    0.03849201837798197,
+    0.056389710695506426
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "static",
+   "packets": 994,
+   "train_packets_mean": 200.0,
+   "clusters": 6,
+   "precision": [
+    0.019247167989622716,
+    0.009421620354183797,
+    0.03156869867130461
+   ],
+   "chance": [
+    0.007413675137164574,
+    0.006180746986439041,
+    0.009250679634527815
+   ],
+   "coverage": [
+    0.045243437263410326,
+    0.039205342815756224,
+    0.05776758242049937
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "V2",
+   "packets": 221,
+   "train_packets_mean": 200.0,
+   "clusters": 6,
+   "precision": [
+    0.004524886877828055,
+    0.0,
+    0.020822350604802305
+   ],
+   "chance": [
+    0.004351947649621813,
+    0.003486189850429906,
+    0.005495206434424753
+   ],
+   "coverage": [
+    0.014770798049625833,
+    0.013021382944975835,
+    0.018278175905203104
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "ideal",
+   "packets": 234,
+   "train_packets_mean": 200.0,
+   "clusters": 6,
+   "precision": [
+    0.008547008547008548,
+    0.0,
+    0.020618556701030927
+   ],
+   "chance": [
+    0.004755397841687009,
+    0.004135457775325949,
+    0.00586495994385712
+   ],
+   "coverage": [
+    0.014718437894499444,
+    0.012339264803771014,
+    0.018531725843731316
+   ]
+  }
+ ],
+ "skipped": [],
+ "meta": {
+  "commit": "71f780dbd571b0b42790b1b942591108bf77fd00",
+  "date": "2026-12-15 05:08:44",
+  "argv": [
+   "--dataset",
+   "dvsgesture",
+   "--data",
+   "/kaggle/temp/kneuro_data/dvsgesture",
+   "--out",
+   "/kaggle/working/repo/sim_out/neuro/n4c/dvsgesture"
+  ],
+  "inputs": {},
+  "args": {
+   "dataset": "dvsgesture",
+   "data": "/kaggle/temp/kneuro_data/dvsgesture",
+   "limit": null,
+   "keys": 5,
+   "seed": 0,
+   "quick": false,
+   "out": "/kaggle/working/repo/sim_out/neuro/n4c/dvsgesture",
+   "T": [
+    1024
+   ],
+   "dt": [
+    20
+   ],
+   "train": 200,
+   "test": 50,
+   "min_addr": 16
+  },
+  "dataset": "dvsgesture",
+  "synthetic": false,
+  "n_keys": 1,
+  "ci": "cluster bootstrap 95 % over recordings, 500 resamples"
+ }
+}

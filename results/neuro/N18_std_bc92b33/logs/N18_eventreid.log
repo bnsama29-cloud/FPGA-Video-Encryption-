@@ -1,0 +1,29 @@
+$ /usr/bin/python3 experiments/neuro_standard_metrics.py --dataset eventreid --data /kaggle/temp/kneuro_data/eventreid  --out /kaggle/working/repo/sim_out/neuro/n18/eventreid
+
+sample 1/24: 97843 events
+sample 2/24: 209337 events
+sample 3/24: 168927 events
+sample 4/24: 24021 events
+sample 5/24: 24945 events
+sample 6/24: 136025 events
+sample 7/24: 90586 events
+sample 8/24: 13275 events
+sample 9/24: 123562 events
+sample 10/24: 103923 events
+sample 11/24: 82572 events
+sample 12/24: 15676 events
+sample 13/24: 38369 events
+sample 14/24: 105007 events
+sample 15/24: 70987 events
+sample 16/24: 16176 events
+sample 17/24: 145010 events
+sample 18/24: 45556 events
+sample 19/24: 90891 events
+sample 20/24: 20710 events
+sample 21/24: 108726 events
+sample 22/24: 122956 events
+sample 23/24: 101609 events
+sample 24/24: 13419 events
+wrote /kaggle/working/repo/sim_out/neuro/n18/eventreid/standard_metrics.json and .md
+
+ok

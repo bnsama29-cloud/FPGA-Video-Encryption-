@@ -46,6 +46,8 @@ class Chan:
         self.dev, self.send, self.busy, self.buf = dev, send, False, None
 
     def transfer(self, buf):
+        if buf.nbytes > D.PynqBackend.DMA_MAX_BYTES:           # what pynq raises above the buffer length width
+            raise ValueError(f"Transferred array is {buf.nbytes} bytes, which exceeds the maximum DMA buffer size")
         if self.busy:
             raise RuntimeError("DMA channel not idle")      # what pynq raises on a busy channel
         if self.send:
@@ -145,3 +147,22 @@ def test_push_does_not_wait_for_quiet(fake_pynq, tmp_path, monkeypatch):
     ip.configure(V.subkeys_for(s0["epoch"]), s0["sid"], FC.cfg_of(s0), s0["ctr0"])
     monkeypatch.setattr(b, "_collect", lambda out: (_ for _ in ()).throw(AssertionError("push waited")))
     ip.push(np.array(ref["steps"][0]["words"], np.uint32))
+
+
+def test_buffers_fit_one_dma_transfer(fake_pynq, tmp_path):
+    """Bug #86: the default input buffer (1 << 22 words = 16 MiB) exceeded the 2^23 - 1 byte DMA transfer limit
+    (c_sg_length_width 23), so a push of more than 2 Mi words would have failed on the board."""
+    b = D.PynqBackend(tmp_path / "nv.bit")
+    got = 4 * len(b.inbuf)
+    assert got <= D.PynqBackend.DMA_MAX_BYTES, f"input buffer {got} B, limit {D.PynqBackend.DMA_MAX_BYTES} B"
+    with pytest.raises(ValueError, match="exceeds one DMA transfer"):
+        D.PynqBackend(tmp_path / "nv.bit", max_words=1 << 22)
+
+
+def test_tcl_length_width_matches_driver_limit():
+    """The driver's limit must follow the block design's DMA length register width."""
+    import re
+    from pathlib import Path
+    tcl = (Path(D.__file__).with_name("block_design_neuro.tcl")).read_text()
+    w = int(re.search(r"c_sg_length_width \{(\d+)\}", tcl).group(1))
+    assert (1 << w) - 1 == D.PynqBackend.DMA_MAX_BYTES, f"tcl width {w}, driver limit {D.PynqBackend.DMA_MAX_BYTES}"

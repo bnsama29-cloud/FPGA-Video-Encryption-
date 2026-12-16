@@ -115,3 +115,13 @@ No paper was found that applies a standard AEAD (Ascon, AES-GCM) with per-packet
 implements event encryption on an FPGA (lit_event_encryption §2, lit_privacy_attacks §1). This is a search
 result, not a proof of absence: rerun the IEEE Xplore and Scopus query ("event camera" AND (encrypt* OR
 authenticat*)) before submission.
+
+## 7. Masked Ascon hardware (added 14 Dec 2026, TCSVT review)
+
+| Key | Reference | Status | How verified |
+|---|---|---|---|
+| `ascon_protected_doc` | "Documentation of Protected Ascon Implementations" (protected Ascon implementation notes hosted by GMU ATHENa LWC; authors not named on the page), cryptography.gmu.edu/athena/LWC/Ascon_DOM.pdf | partial | fetched 14 Dec 2026: v1/v2 put a register layer after the first affine layer "to avoid glitchy-dependend inputs of indep-DOM-AND gates"; no authors or year on the page; cite as a technical report |
+| `mirigaldi2026eprint` | M. Mirigaldi, M. Martina, G. Masera, "Compact Yet Fast: An Efficient d-Order Masked Implementation of Ascon," ePrint 2026/1082 | abstract | fetched 14 Dec 2026: d-order masked Ascon, fixed-vs-random t-tests; the page names no FPGA device |
+
+UNVERIFIED: an external review (14 Dec 2026) says a 2026 paper reports the textbook DOM Ascon leak on the same
+XC7Z020. Not found yet (one search, 14 Dec); do not cite until it is identified and opened.

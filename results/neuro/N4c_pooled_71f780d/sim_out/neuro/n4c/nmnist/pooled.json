@@ -1,0 +1,132 @@
+{
+ "results": [
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "plain",
+   "packets": 825,
+   "train_packets_mean": 200.0,
+   "clusters": 39,
+   "precision": [
+    0.08254545454545453,
+    0.06112512295900744,
+    0.1051176986402391
+   ],
+   "chance": [
+    0.028482463002035763,
+    0.025401497493600683,
+    0.03173078613672609
+   ],
+   "coverage": [
+    0.09479908243420665,
+    0.08889486768454935,
+    0.10040844747160191
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "static",
+   "packets": 841,
+   "train_packets_mean": 200.0,
+   "clusters": 39,
+   "precision": [
+    0.08459600249136516,
+    0.06480280416101313,
+    0.10713466113289224
+   ],
+   "chance": [
+    0.028747950731836273,
+    0.025389326624061244,
+    0.03230685927184305
+   ],
+   "coverage": [
+    0.0978809461262511,
+    0.09081416426368721,
+    0.10405201936180283
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "V2",
+   "packets": 260,
+   "train_packets_mean": 200.0,
+   "clusters": 38,
+   "precision": [
+    0.011538461538461539,
+    0.001866756092108205,
+    0.022196691176470582
+   ],
+   "chance": [
+    0.02146138076006434,
+    0.01825842581437612,
+    0.024520996637071146
+   ],
+   "coverage": [
+    0.05411436332015304,
+    0.04997783469924087,
+    0.05894170252978611
+   ]
+  },
+  {
+   "T_us": 1024,
+   "dt_us": 20,
+   "view": "ideal",
+   "packets": 289,
+   "train_packets_mean": 200.0,
+   "clusters": 38,
+   "precision": [
+    0.020011534025374856,
+    0.009599764219329437,
+    0.03600700051262333
+   ],
+   "chance": [
+    0.023072746280694407,
+    0.01925520394586293,
+    0.02732932015442431
+   ],
+   "coverage": [
+    0.05724061036010788,
+    0.052878123723167324,
+    0.06300963209629208
+   ]
+  }
+ ],
+ "skipped": [],
+ "meta": {
+  "commit": "71f780dbd571b0b42790b1b942591108bf77fd00",
+  "date": "2026-12-15 05:08:57",
+  "argv": [
+   "--dataset",
+   "nmnist",
+   "--data",
+   "/kaggle/temp/kneuro_data/nmnist",
+   "--out",
+   "/kaggle/working/repo/sim_out/neuro/n4c/nmnist"
+  ],
+  "inputs": {},
+  "args": {
+   "dataset": "nmnist",
+   "data": "/kaggle/temp/kneuro_data/nmnist",
+   "limit": null,
+   "keys": 5,
+   "seed": 0,
+   "quick": false,
+   "out": "/kaggle/working/repo/sim_out/neuro/n4c/nmnist",
+   "T": [
+    1024
+   ],
+   "dt": [
+    20
+   ],
+   "train": 200,
+   "test": 50,
+   "min_addr": 16
+  },
+  "dataset": "nmnist",
+  "synthetic": false,
+  "n_keys": 1,
+  "ci": "cluster bootstrap 95 % over recordings, 500 resamples"
+ }
+}

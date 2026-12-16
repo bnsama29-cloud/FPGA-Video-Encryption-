@@ -1,0 +1,29 @@
+$ /usr/bin/python3 experiments/neuro_standard_metrics.py --dataset dvsgesture --data /kaggle/temp/kneuro_data/dvsgesture  --out /kaggle/working/repo/sim_out/neuro/n18/dvsgesture
+
+sample 1/24: 4904 events
+sample 2/24: 5659 events
+sample 3/24: 6154 events
+sample 4/24: 17164 events
+sample 5/24: 13077 events
+sample 6/24: 6122 events
+sample 7/24: 4342 events
+sample 8/24: 13160 events
+sample 9/24: 7758 events
+sample 10/24: 7309 events
+sample 11/24: 4757 events
+sample 12/24: 3334 events
+sample 13/24: 4577 events
+sample 14/24: 6128 events
+sample 15/24: 9519 events
+sample 16/24: 7428 events
+sample 17/24: 11763 events
+sample 18/24: 7044 events
+sample 19/24: 14955 events
+sample 20/24: 8446 events
+sample 21/24: 10038 events
+sample 22/24: 12384 events
+sample 23/24: 17473 events
+sample 24/24: 8253 events
+wrote /kaggle/working/repo/sim_out/neuro/n18/dvsgesture/standard_metrics.json and .md
+
+ok

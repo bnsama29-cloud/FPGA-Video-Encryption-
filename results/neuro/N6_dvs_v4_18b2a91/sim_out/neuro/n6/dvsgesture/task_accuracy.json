@@ -1,0 +1,196 @@
+{
+ "results": {
+  "clean": [
+   0.9734848484848485,
+   0.9734848484848485,
+   0.9734848484848485
+  ],
+  "clear_subset": [
+   0.9583333333333334,
+   0.9420354063269086,
+   0.9746312603397581
+  ],
+  "V1": {
+   "i_clear_trained": [
+    0.9734848484848485,
+    0.9640752359404563,
+    0.9828944610292407
+   ],
+   "ii_cipher_trained": [
+    0.960858585858586,
+    0.9228300895102615,
+    0.9988870822069105
+   ],
+   "ii_minus_chance": [
+    0.8699494949494949,
+    0.8319209986011704,
+    0.9079779912978194
+   ]
+  },
+  "V2": {
+   "i_clear_trained": [
+    0.0909090909090909,
+    0.09090909090909086,
+    0.09090909090909094
+   ],
+   "ii_cipher_trained": [
+    0.3636363636363636,
+    0.34481713854757917,
+    0.382455588725148
+   ],
+   "ii_minus_chance": [
+    0.2727272727272727,
+    0.2539080476384883,
+    0.2915464978160571
+   ]
+  },
+  "V3": {
+   "i_clear_trained": [
+    0.0909090909090909,
+    0.09090909090909086,
+    0.09090909090909094
+   ],
+   "ii_cipher_trained": [
+    0.3156565656565657,
+    0.2621512438064557,
+    0.36916188750667567
+   ],
+   "ii_minus_chance": [
+    0.22474747474747472,
+    0.17124215289736472,
+    0.27825279659758473
+   ]
+  },
+  "V4": {
+   "i_clear_trained": [
+    0.0909090909090909,
+    0.09090909090909086,
+    0.09090909090909094
+   ],
+   "ii_cipher_trained": [
+    0.0909090909090909,
+    0.09090909090909086,
+    0.09090909090909094
+   ],
+   "ii_minus_chance": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Du 2021": {
+   "i_clear_trained": [
+    0.0909090909090909,
+    0.09090909090909086,
+    0.09090909090909094
+   ],
+   "ii_cipher_trained": [
+    0.3055555555555556,
+    0.2581948776820836,
+    0.35291623342902756
+   ],
+   "ii_minus_chance": [
+    0.21464646464646464,
+    0.16728578677299272,
+    0.26200714251993656
+   ]
+  },
+  "Zhang 2024": {
+   "i_clear_trained": [
+    0.9545454545454546,
+    0.9357262294566702,
+    0.973364679634239
+   ],
+   "ii_cipher_trained": [
+    0.9393939393939394,
+    0.9111651017607627,
+    0.9676227770271162
+   ],
+   "ii_minus_chance": [
+    0.8484848484848485,
+    0.8202560108516718,
+    0.8767136861180252
+   ]
+  }
+ },
+ "gate": {
+  "threshold": 0.9,
+  "clean_mean": 0.9734848484848485,
+  "passes": true
+ },
+ "decrypted_event_equal": "64 of 64",
+ "ciphertext_subset": {
+  "train": 300,
+  "test": 264,
+  "of_train": 1077,
+  "of_test": 264,
+  "seed": 0
+ },
+ "chance": 0.09090909090909091,
+ "snn": "SNN rows: run with --config N_snn10",
+ "meta": {
+  "commit": "18b2a91e87bee87198242c156add8c29b6cd8667",
+  "date": "2026-12-14 23:40:42",
+  "argv": [
+   "--dataset",
+   "dvsgesture",
+   "--data",
+   "/kaggle/temp/kneuro_data/dvsgesture",
+   "--seeds",
+   "0",
+   "1",
+   "2",
+   "--out",
+   "/kaggle/working/repo/sim_out/neuro/n6/dvsgesture"
+  ],
+  "inputs": {},
+  "args": {
+   "dataset": "dvsgesture",
+   "data": "/kaggle/temp/kneuro_data/dvsgesture",
+   "limit": null,
+   "keys": 5,
+   "seed": 0,
+   "quick": false,
+   "out": "/kaggle/working/repo/sim_out/neuro/n6/dvsgesture",
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "epochs": null,
+   "config": null,
+   "views": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "Du 2021",
+    "Zhang 2024"
+   ],
+   "ct_train": null,
+   "ct_test": null,
+   "check": 64,
+   "workers": 4
+  },
+  "dataset": "dvsgesture",
+  "synthetic": false,
+  "device": "cuda",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "ci": "Student-t 95 % over seeds",
+  "n_keys": "fresh key per sample",
+  "config": {
+   "nb": 8,
+   "arch": "resnet18",
+   "epochs": 40,
+   "shift": 4,
+   "down": 2,
+   "n_win": 8,
+   "win_us": 1000000
+  },
+  "config_name": "CONFIG"
+ }
+}

@@ -355,3 +355,10 @@ def windows(events, win_us):
     k = (t - t[0]) // win_us
     cuts = np.nonzero(np.diff(k))[0] + 1
     return [w for w in np.split(events, cuts) if len(w)]
+
+
+def mp_context():
+    """Start method for worker pools: forkserver where it exists (Linux / Kaggle: CUDA may be initialised in the
+    parent, so plain fork is unsafe), else spawn (Windows has neither fork nor forkserver; TESTING bug #87)."""
+    import multiprocessing as mp
+    return mp.get_context("forkserver" if "forkserver" in mp.get_all_start_methods() else "spawn")

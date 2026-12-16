@@ -59,7 +59,7 @@ def main():
     rows, res, cache = [], {}, {}
     for name in a.candidates:
         cfg = N6.CANDIDATES[name]
-        key = (cfg.get("feat", "bins"), cfg["nb"], cfg["down"])
+        key = (cfg.get("feat", "bins"), cfg["nb"], cfg["down"], cfg.get("n_win"), cfg.get("win_us"))
         if key not in cache:
             cache[key] = np.stack([N6.features_cfg(s[0], geom, cfg) for s in S])
         X = cache[key]
