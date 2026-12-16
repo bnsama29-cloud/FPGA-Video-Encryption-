@@ -1,9 +1,26 @@
-# Playable but Private: in-encoder selective encryption with Ascon-AEAD128 for MJPEG video on an FPGA SoC
+# Selective encryption for video and event cameras on an FPGA SoC (PYNQ-Z2)
 
-Samarth B N, Vijaysurya B S, Rishab H R, Aravind R, Suhas V J and Chethana G, RV College of Engineering,
-Bengaluru. This repository contains the hardware design, the golden model it is verified against, the
-system and attack experiments, the board software for the PYNQ-Z2, and every measured result together with
-the script that produced it.
+Samarth B N, Vijaysurya B S, Rishab H R, Aravind R, Suhas V J, Chethana Anand and Deepika Prabhakar, RV College
+of Engineering, Bengaluru. This repository contains the hardware designs, the golden models they are verified
+against, the attack experiments, the board software for the PYNQ-Z2 (Zynq-7020), and every measured result
+together with the script that produced it.
+
+It holds two designs that share one Ascon-AEAD128 core (NIST SP 800-232), key exchange and nonce layout:
+
+| | Paper 1: frame video | Paper 2: event cameras |
+|---|---|---|
+| Input | RGB frames, MJPEG out | EVT 2.0 event words from a DVS sensor |
+| What is encrypted | sign and amplitude bits of DCT coefficients inside the entropy coder (E0-E5) | polarity, addresses (keyed mixed-radix Feistel permutation) and timestamp bits per 1024 µs packet (V0-V4) |
+| Output stays readable by standard tools | yes, every level is a valid JPEG | yes, V0-V3 stay EVT 2.0 |
+| Authentication | 128-bit Ascon tag per frame, replay window | 128-bit Ascon tag per packet, replay window |
+| Golden model | `software/model/` | `software/neuro/` |
+| RTL | `hardware/rtl/` | `hardware/rtl/neuro/` |
+| Design document | `docs/INTERFACES.md`, `docs/TESTING.md` | `docs/neuro/DESIGN.md` ([overview](docs/neuro/README.md)) |
+| Results | `results/board`, `hardware`, `security`, `simulation` | `results/neuro/` |
+
+Paper 1 is described first below; [Paper 2](#paper-2-event-camera-streams) follows.
+
+# Paper 1: in-encoder selective encryption for MJPEG
 
 ## In one paragraph
 
@@ -147,3 +164,52 @@ The open sources (the Blender Foundation films and the Kodak images) can be down
 private clips are copyrighted and are not distributed; they are identified by SHA-256 in
 `software/system/clips_manifest.md`, and no frame of them is stored or shown. The key in `software/configs/default.toml` is a
 public demo key; a deployment generates its own (`python software/scripts/demo_key.py`).
+
+# Paper 2: event-camera streams
+
+**What it does.** A sensor-side encryptor cuts an EVT 2.0 word stream into packets of 1024 µs, protects each
+packet at one of five levels, and appends one Ascon-AEAD128 tag per packet. Levels V0-V3 leave the payload a
+valid EVT 2.0 stream, so existing readers and tools still parse it; only the key holder sees the true pixel
+addresses, polarities and fine timestamps.
+
+| Level | Protects | Payload stays EVT 2.0 |
+|---|---|---|
+| V0 | nothing (tag only) | yes |
+| V1 | polarity (keystream XOR) | yes |
+| V2 | pixel addresses: keyed 8-round mixed-radix Feistel permutation of the W x H grid, new tables every packet | yes |
+| V3 | V2 + polarity + low 6 timestamp bits; optional dummy-event padding | yes |
+| V4 | full Ascon-AEAD128 encryption of the payload (baseline) | no |
+
+**Hardware.** `nv_top` streams one event word per clock at 100 MHz on the Zynq-7020: packetizer, trailer and
+padding, polarity masking, the Feistel stage (fixed latency, tables regenerated per packet into a second bank),
+a FIFO, the Ascon tag unit (1, 2 or 4 rounds per clock) and an output mux, between an AXI DMA and DDR. The PS runs
+the key exchange and the driver and writes keys and level over AXI-Lite. Block diagram and register map:
+`docs/neuro/DESIGN.md`.
+
+**Verification.** The model in `software/neuro/` is the referee. Every RTL block has a cocotb test, and
+`hardware/tb/neuro/test_nv_top.py` checks the whole encryptor bit-exact against the model on every vector case
+with random back-pressure. The board run (`results/neuro/N10_board_211ee94/`) checks the bitstream bit-exact
+against the model on the PYNQ-Z2.
+
+**Reproducing the results.** One script per experiment in `experiments/neuro_*.py` (table in
+`experiments/README.md`); each writes `sim_out/neuro/<experiment>/`. The GPU runs go through
+`software/system/kaggle/kaggle_neuro.py`. Every finished run is copied unchanged into `results/neuro/<run>/`;
+`results/neuro/README.md` names the run and commit behind each folder.
+
+| Result | Script | Folder in `results/neuro/` |
+|---|---|---|
+| Area, f_max, power (post-route, xc7z020-1) | `hardware/vivado/neuro/run_vivado_neuro.py`, `experiments/neuro_hw_tables.py` | `N2_vivado_*`, `N2_power_*`, `N2c_*` |
+| Cycle walking vs mixed-radix Feistel | `experiments/neuro_walk_ablation.py` | `N2b_*`, `N2c_*` |
+| Reconstruction attacks (E2VID, FireNet) | `experiments/neuro_recon_attack.py` | `B_N3_*` |
+| Learned and topology attacks | `experiments/neuro_learned_attack.py`, `neuro_adjacency_attack.py`, `neuro_topology_pooled.py` | `N4_*`, `N4b_*`, `N4c_*` |
+| Leakage of the public count series, padding | `experiments/neuro_leakage.py`, `neuro_mixing.py` | `N5_*`, `N13_*` |
+| Task accuracy with and without the key | `experiments/neuro_task_accuracy.py`, `neuro_n6_select.py` | `N6_*`, `N6sel_*`, `N6x_*` |
+| Permutation strength, reduced rounds, margin | `experiments/neuro_perm_strength.py`, `neuro_reduced_rounds.py`, `neuro_margin.py` | `N8_*`, `N14_*`, `N15_*` |
+| Overhead, format-preserving vs V4 | `experiments/neuro_overhead.py`, `neuro_fpe_utility.py` | `N8_N9dvs_*`, `N11_*` |
+| Person re-identification | `experiments/neuro_reid.py` | `N12_*`, `N12s_*`, `N12e_*`, `N12o_*` |
+| Masked Ascon round (simulated TVLA, PROLEAD) | `experiments/neuro_tvla_sim.py`, `neuro_prolead.py` | `N16_*`, `N17_*` |
+| Standard encryption metrics (NPCR, UACI, entropy, key sensitivity) | `experiments/neuro_standard_metrics.py` | `N18_*` |
+| Board: bit-exact replay and throughput on the PYNQ-Z2 | `software/system/board/neuro/nv_first_contact.py`, `nv_replay.py`, `experiments/neuro_board_tables.py` | `N10_board_*` |
+
+**Datasets.** N-MNIST, DVS Gesture and Event-ReId are public and are downloaded by
+`software/scripts/get_events.py` (SHA-256 manifests); no recording is stored in this repository.
