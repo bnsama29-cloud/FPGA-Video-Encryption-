@@ -14,11 +14,11 @@ without editing them.
 | V3 | V2 + polarity + low 6 timestamp bits; optional dummy-event padding | yes |
 | V4 | full AEAD of payload and trailer (baseline) | no |
 
-**Status (14 Dec 2026).** Contract n1, revision 2. Model, RTL and all experiment programs are written; `nv_top` is
-bit-exact against the model on every `neuro.vectors` case. Kaggle runs N3-N6, N8, N9, N11, N12 and Vivado N2 are in
-`results/neuro/` (see its README). Board run N10 done on 16 Dec 2026 (`results/neuro/N10_board_211ee94`: first contact 7/7 and every replay
-bit-exact, PL busy 72.5-84.8 M words/s at 100 MHz). Still open: the
-DVS Gesture utility gate of N6 (clean accuracy 0.73 < 0.90).
+**Status (16 Dec 2026).** Contract n1, revision 2. Model, RTL and every experiment program are finished; `nv_top`
+is bit-exact against the model on every `neuro.vectors` case. The finished runs (Kaggle, Vivado, cloud and board) are in
+`results/neuro/`, whose README names the run and commit behind each folder. The DVS Gesture utility gate of N6 passes in run `N6_dvs_v4_18b2a91` (the earlier failing run is kept as
+`N6_dvs_v2_9a58dfa_gatefail`). The board run `N10_board_211ee94` passes first contact and replays every level
+bit-exact on the PYNQ-Z2.
 
 **Where things live** (all inside the six top-level folders; full layout in `DESIGN.md` §10):
 
