@@ -60,6 +60,20 @@ def run_case(ip, case):
     return True, "%d packets, %d words" % (ref["packets"], len(exp_words))
 
 
+def run_all(ip, cases=None):
+    """Every case from a power-on reset, as test_nv_top does in simulation. SOFT_RST keeps LAST_SID / LAST_CTR
+    (the nonce-reuse guard), and the cases reuse SIDs, so without it the second case is refused with REWIND
+    (TESTING bug #91)."""
+    res = {}
+    for i, case in enumerate(cases or V.cases()):
+        if i:
+            ip.power_on_reset()
+        ok, msg = run_case(ip, case)
+        res[case.name] = {"pass": ok, "detail": msg}
+        print("%s %s: %s" % ("PASS" if ok else "FAIL", case.name, msg), flush=True)
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bitfile", default=str(ROOT / "software/system/board/overlay/neuro/nv.bit"))
@@ -76,11 +90,7 @@ def main():
     print("VERSION %08x -> %s" % (ver, build))
     if build is None:
         raise SystemExit("not a contract-n1 nv_top bitstream")
-    res = {}
-    for case in V.cases():
-        ok, msg = run_case(ip, case)
-        res[case.name] = {"pass": ok, "detail": msg}
-        print("%s %s: %s" % ("PASS" if ok else "FAIL", case.name, msg))
+    res = run_all(ip)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / "first_contact.json").write_text(json.dumps(
         {"version": "%08x" % ver, "build": build, "mock": a.mock, "cases": res}, indent=1), encoding="utf-8")
