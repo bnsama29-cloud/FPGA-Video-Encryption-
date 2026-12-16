@@ -51,7 +51,7 @@ Vivado 2026.1 (only for rebuilding or the area tables): call `<VIVADO>\settings6
       ```
       Optional, a real recording: copy one RAW EVT 2.0 file to the board and run
       `--file rec.raw --max-rate` and `--file rec.raw --timed` (add `--udp <laptop-ip>:5600` for the UDP path).
-      Each run writes `sim_out/neuro/n10/replay_<name>_<mode>.json`; first contact writes `first_contact.json`.
+      Each run writes `sim_out/neuro/n10/replay_<name>_<mode>_L<level>.json`; first contact writes `first_contact.json`.
       Any FAIL: stop, keep the printed first mismatch (case, word, got, expected), follow "When fixing a failure"
       in `CLAUDE.md`. Do not change the golden model to make the board pass.
    4. On the laptop, from the repo folder: `python software\scripts\pull_board_results.py` (copies

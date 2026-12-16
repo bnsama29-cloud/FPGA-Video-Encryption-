@@ -11,7 +11,7 @@ Reported: bit-exact vs the golden model (first mismatch: packet, word, got, expe
 snapshotted counters (WORDS_IN / CYCLES at FCLK) separately from the end-to-end (DMA + ARM + UDP) rate; IN_WAIT,
 OUT_STALL, TABLE_WAIT, KS_WAIT; with --udp every packet is one link.wire message (type 6, 1200-byte fragments).
 Uses the PSK experiment profile (master 0 of experiments/neuro_common.py unless --master-hex); the live system uses
-the kex profile. Writes sim_out/neuro/n10/replay_<name>_<mode>.json.
+the kex profile. Writes sim_out/neuro/n10/replay_<name>_<mode>_L<level>.json.
 """
 import argparse
 import hashlib
@@ -135,10 +135,12 @@ def main():
         emit(ip.push(part))
     emit(ip.flush())
     wall = time.perf_counter() - t_wall0
+    # snapshot before the reference: the counters run while ENABLE is set, so CYCLES taken after the ARM has
+    # computed the model reference (~30 s on the board) made pl_words_per_s about 700 words/s (TESTING bug #93)
+    c = ip.counters()
     enc = Encryptor(sk, sid, cfg)
     ref = enc.push(words) + enc.flush()
     first = first_mismatch(got, ref)
-    c = ip.counters()
     pl_s = c["CYCLES"] / (fclk * 1e6) if c["CYCLES"] else 0.0
     res = {"recording": name, "mode": "timed (ARM-paced)" if a.timed else "max-rate", "mock": a.mock,
            "fclk_mhz_read_back": fclk, "level": a.level, "T_us": a.T, "words_in": int(len(words)), "packets": len(got),
@@ -152,7 +154,8 @@ def main():
     print(json.dumps({k: v for k, v in res.items() if k != "counters"}, indent=1))
     Path(a.out).mkdir(parents=True, exist_ok=True)
     mode = "timed" if a.timed else "max"
-    (Path(a.out) / ("replay_%s_%s.json" % (name, mode))).write_text(json.dumps(res, indent=1), encoding="utf-8")
+    # the level is part of the name: runs at different levels used to overwrite each other (TESTING bug #92)
+    (Path(a.out) / ("replay_%s_%s_L%d.json" % (name, mode, a.level))).write_text(json.dumps(res, indent=1), encoding="utf-8")
     if first is not None:
         raise SystemExit(1)
 

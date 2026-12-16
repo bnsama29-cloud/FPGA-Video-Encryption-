@@ -166,3 +166,30 @@ def test_tcl_length_width_matches_driver_limit():
     tcl = (Path(D.__file__).with_name("block_design_neuro.tcl")).read_text()
     w = int(re.search(r"c_sg_length_width \{(\d+)\}", tcl).group(1))
     assert (1 << w) - 1 == D.PynqBackend.DMA_MAX_BYTES, f"tcl width {w}, driver limit {D.PynqBackend.DMA_MAX_BYTES}"
+
+
+def test_first_contact_runs_every_case_on_one_loaded_bitstream(fake_pynq, tmp_path):
+    """Board run 16 Dec 2026 (TESTING bug #91): the first case passed, the second was refused with REWIND, because
+    SOFT_RST keeps LAST_SID / LAST_CTR and the cases reuse SIDs. run_all reloads the bitstream (power-on reset)
+    between cases; without that the same failure must show here, or this test proves nothing."""
+    ip = D.NvIP(D.PynqBackend(tmp_path / "nv.bit", max_words=64, max_packet_bytes=4096, quiet_s=0.0))
+    res = FC.run_all(ip)
+    bad = [(n, r["detail"]) for n, r in res.items() if not r["pass"]]
+    assert not bad, f"first failing case: {bad[0]}"
+    ip = D.NvIP(D.PynqBackend(tmp_path / "nv.bit", max_words=64, max_packet_bytes=4096, quiet_s=0.0))
+    ip.power_on_reset = lambda: None
+    with pytest.raises(D.ConfigError, match="REWIND"):
+        FC.run_all(ip)
+
+
+def test_mock_soft_reset_keeps_last_sid_like_the_rtl():
+    """nv_axil_regs.v: LAST_SID / LAST_CTR survive SOFT_RST and are cleared only by por."""
+    case = next(c for c in V.cases() if c.name == "dvsgesture_v0")
+    ip = D.NvIP(D.MockBackend())
+    ok, msg = FC.run_case(ip, case)
+    assert ok, msg
+    with pytest.raises(D.ConfigError, match="REWIND"):
+        FC.run_case(ip, case)                              # SOFT_RST + the same SID and CTR0: refused
+    ip.power_on_reset()
+    ok, msg = FC.run_case(ip, case)
+    assert ok, f"after power-on reset: {msg}"

@@ -1,0 +1,259 @@
+{
+ "first_contact": {
+  "version": "4e560151",
+  "build": {
+   "pad": true,
+   "U": 2,
+   "L": 1
+  },
+  "mock": false,
+  "cases": {
+   "dvsgesture_v0": {
+    "pass": true,
+    "detail": "8 packets, 285 words"
+   },
+   "dvsgesture_v3": {
+    "pass": true,
+    "detail": "8 packets, 285 words"
+   },
+   "dvsgesture_v4": {
+    "pass": true,
+    "detail": "8 packets, 285 words"
+   },
+   "pad_floor_v3": {
+    "pass": true,
+    "detail": "6 packets, 298 words"
+   },
+   "input_rules_v3": {
+    "pass": true,
+    "detail": "4 packets, 91 words"
+   },
+   "jump_halt_v3": {
+    "pass": true,
+    "detail": "6 packets, 123 words"
+   },
+   "commit_new_epoch": {
+    "pass": true,
+    "detail": "16 packets, 513 words"
+   }
+  }
+ },
+ "replays": [
+  {
+   "recording": "synthetic",
+   "mode": "max-rate",
+   "mock": false,
+   "fclk_mhz_read_back": 100.0,
+   "level": 0,
+   "T_us": 1024,
+   "words_in": 23122,
+   "packets": 198,
+   "bit_exact": true,
+   "first_mismatch": null,
+   "counters": {
+    "PKTS": 198,
+    "WORDS_IN": 23122,
+    "WORDS_OUT": 26884,
+    "CYCLES": 42763607,
+    "IN_WAIT": 42736332,
+    "OUT_STALL": 18790594,
+    "TABLE_WAIT": 0,
+    "KS_WAIT": 0,
+    "ERR_RANGE": 0,
+    "ERR_ORDER": 0,
+    "ERR_PRE_TH": 0,
+    "ERR_JUMP": 0,
+    "ERR_PADOVF": 0,
+    "ERR_CFG": 0
+   },
+   "pl_words_per_s": 54069.339847782256,
+   "pl_busy_words_per_s": 84773602.19981669,
+   "end_to_end_words_per_s": 54083.694974102575,
+   "wall_s": 0.42752256499989016,
+   "udp_messages": 0,
+   "note": "pl_words_per_s: WORDS_IN over CYCLES (clocks since ENABLE, idle input included); pl_busy_words_per_s: over CYCLES - IN_WAIT (clocks with input); the mock's CYCLES is host time, not a hardware number"
+  },
+  {
+   "recording": "synthetic",
+   "mode": "max-rate",
+   "mock": false,
+   "fclk_mhz_read_back": 100.0,
+   "level": 1,
+   "T_us": 1024,
+   "words_in": 23122,
+   "packets": 198,
+   "bit_exact": true,
+   "first_mismatch": null,
+   "counters": {
+    "PKTS": 198,
+    "WORDS_IN": 23122,
+    "WORDS_OUT": 26884,
+    "CYCLES": 42260463,
+    "IN_WAIT": 42230641,
+    "OUT_STALL": 18585036,
+    "TABLE_WAIT": 0,
+    "KS_WAIT": 2547,
+    "ERR_RANGE": 0,
+    "ERR_ORDER": 0,
+    "ERR_PRE_TH": 0,
+    "ERR_JUMP": 0,
+    "ERR_PADOVF": 0,
+    "ERR_CFG": 0
+   },
+   "pl_words_per_s": 54713.07780040176,
+   "pl_busy_words_per_s": 77533364.63013883,
+   "end_to_end_words_per_s": 54728.129166057915,
+   "wall_s": 0.4224884049999673,
+   "udp_messages": 0,
+   "note": "pl_words_per_s: WORDS_IN over CYCLES (clocks since ENABLE, idle input included); pl_busy_words_per_s: over CYCLES - IN_WAIT (clocks with input); the mock's CYCLES is host time, not a hardware number"
+  },
+  {
+   "recording": "synthetic",
+   "mode": "max-rate",
+   "mock": false,
+   "fclk_mhz_read_back": 100.0,
+   "level": 2,
+   "T_us": 1024,
+   "words_in": 23122,
+   "packets": 198,
+   "bit_exact": true,
+   "first_mismatch": null,
+   "counters": {
+    "PKTS": 198,
+    "WORDS_IN": 23122,
+    "WORDS_OUT": 26884,
+    "CYCLES": 40066825,
+    "IN_WAIT": 40037482,
+    "OUT_STALL": 17470949,
+    "TABLE_WAIT": 2063,
+    "KS_WAIT": 0,
+    "ERR_RANGE": 0,
+    "ERR_ORDER": 0,
+    "ERR_PRE_TH": 0,
+    "ERR_JUMP": 0,
+    "ERR_PADOVF": 0,
+    "ERR_CFG": 0
+   },
+   "pl_words_per_s": 57708.59058585251,
+   "pl_busy_words_per_s": 78799032.13713662,
+   "end_to_end_words_per_s": 57725.38961640482,
+   "wall_s": 0.40055164899968076,
+   "udp_messages": 0,
+   "note": "pl_words_per_s: WORDS_IN over CYCLES (clocks since ENABLE, idle input included); pl_busy_words_per_s: over CYCLES - IN_WAIT (clocks with input); the mock's CYCLES is host time, not a hardware number"
+  },
+  {
+   "recording": "synthetic",
+   "mode": "max-rate",
+   "mock": false,
+   "fclk_mhz_read_back": 100.0,
+   "level": 3,
+   "T_us": 1024,
+   "words_in": 23122,
+   "packets": 198,
+   "bit_exact": true,
+   "first_mismatch": null,
+   "counters": {
+    "PKTS": 198,
+    "WORDS_IN": 23122,
+    "WORDS_OUT": 26884,
+    "CYCLES": 41828125,
+    "IN_WAIT": 41796248,
+    "OUT_STALL": 18284955,
+    "TABLE_WAIT": 2063,
+    "KS_WAIT": 2534,
+    "ERR_RANGE": 0,
+    "ERR_ORDER": 0,
+    "ERR_PRE_TH": 0,
+    "ERR_JUMP": 0,
+    "ERR_PADOVF": 0,
+    "ERR_CFG": 0
+   },
+   "pl_words_per_s": 55278.595442659695,
+   "pl_busy_words_per_s": 72535056.6238981,
+   "end_to_end_words_per_s": 55294.00403298241,
+   "wall_s": 0.4181646889996955,
+   "udp_messages": 0,
+   "note": "pl_words_per_s: WORDS_IN over CYCLES (clocks since ENABLE, idle input included); pl_busy_words_per_s: over CYCLES - IN_WAIT (clocks with input); the mock's CYCLES is host time, not a hardware number"
+  },
+  {
+   "recording": "synthetic",
+   "mode": "max-rate",
+   "mock": false,
+   "fclk_mhz_read_back": 100.0,
+   "level": 4,
+   "T_us": 1024,
+   "words_in": 23122,
+   "packets": 198,
+   "bit_exact": true,
+   "first_mismatch": null,
+   "counters": {
+    "PKTS": 198,
+    "WORDS_IN": 23122,
+    "WORDS_OUT": 26884,
+    "CYCLES": 40438539,
+    "IN_WAIT": 40411264,
+    "OUT_STALL": 17696141,
+    "TABLE_WAIT": 0,
+    "KS_WAIT": 0,
+    "ERR_RANGE": 0,
+    "ERR_ORDER": 0,
+    "ERR_PRE_TH": 0,
+    "ERR_JUMP": 0,
+    "ERR_PADOVF": 0,
+    "ERR_CFG": 0
+   },
+   "pl_words_per_s": 57178.129012029836,
+   "pl_busy_words_per_s": 84773602.19981669,
+   "end_to_end_words_per_s": 57194.152439367026,
+   "wall_s": 0.40427209800009223,
+   "udp_messages": 0,
+   "note": "pl_words_per_s: WORDS_IN over CYCLES (clocks since ENABLE, idle input included); pl_busy_words_per_s: over CYCLES - IN_WAIT (clocks with input); the mock's CYCLES is host time, not a hardware number"
+  },
+  {
+   "recording": "synthetic",
+   "mode": "timed (ARM-paced)",
+   "mock": false,
+   "fclk_mhz_read_back": 100.0,
+   "level": 3,
+   "T_us": 1024,
+   "words_in": 23122,
+   "packets": 198,
+   "bit_exact": true,
+   "first_mismatch": null,
+   "counters": {
+    "PKTS": 198,
+    "WORDS_IN": 23122,
+    "WORDS_OUT": 26884,
+    "CYCLES": 42832637,
+    "IN_WAIT": 42800760,
+    "OUT_STALL": 18617738,
+    "TABLE_WAIT": 2063,
+    "KS_WAIT": 2534,
+    "ERR_RANGE": 0,
+    "ERR_ORDER": 0,
+    "ERR_PRE_TH": 0,
+    "ERR_JUMP": 0,
+    "ERR_PADOVF": 0,
+    "ERR_CFG": 0
+   },
+   "pl_words_per_s": 53982.20053554022,
+   "pl_busy_words_per_s": 72535056.6238981,
+   "end_to_end_words_per_s": 53996.44006951146,
+   "wall_s": 0.42821341499984555,
+   "udp_messages": 0,
+   "note": "pl_words_per_s: WORDS_IN over CYCLES (clocks since ENABLE, idle input included); pl_busy_words_per_s: over CYCLES - IN_WAIT (clocks with input); the mock's CYCLES is host time, not a hardware number"
+  }
+ ],
+ "meta": {
+  "commit": "211ee941d35e1a02e523eba4db254d8cb83f23aa",
+  "date": "2026-12-16 13:17:37",
+  "argv": [
+   "--dir",
+   "results/neuro/N10_board_211ee94/sim_out/neuro/n10"
+  ],
+  "inputs": {},
+  "args": {
+   "dir": "results/neuro/N10_board_211ee94/sim_out/neuro/n10"
+  }
+ }
+}

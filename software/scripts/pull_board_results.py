@@ -118,7 +118,7 @@ def main(argv=None):
     ap.add_argument("--status", action="store_true", help="no copy, only list what is on the laptop")
     a = ap.parse_args(argv)
     if not a.status:
-        print(f"copying sim_out/board and sim_out/pq_kex from {a.user}@{a.board} (password: xilinx) ...")
+        print(f"copying {', '.join(PULLED)} from {a.user}@{a.board} (password: xilinx) ...")
         data = pull(a.board, a.user, a.remote)
         if not data:
             print("nothing on the board yet (no sim_out/board or sim_out/pq_kex)")

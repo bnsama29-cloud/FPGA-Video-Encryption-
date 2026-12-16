@@ -24,7 +24,7 @@ import numpy as np
 
 from neuro.keys import SubKeys
 from neuro.pad import PadPolicy
-from neuro.sender import CFG_NONE, ConfigError, Config, Encryptor
+from neuro.sender import CFG_NONE, CFG_REWIND, ConfigError, Config, Encryptor
 
 VERSION, CTRL, STATUS, MODE, GEOM, T_US = 0x00, 0x04, 0x08, 0x0C, 0x10, 0x14
 SID_LO, SID_HI, CTR0_LO, CTR0_HI, PAD_MIN, PAD_CAP, MAX_GAP = 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30
@@ -68,6 +68,24 @@ class MockBackend:
         self.snap = {}
         self.out = []
         self.cycles = 0
+        self.por_last = None           # LAST_SID / LAST_CTR: kept across SOFT_RST, cleared by power_on_reset()
+
+    def power_on_reset(self):
+        """The `rst` pin of nv_top (por): also clears LAST_SID / LAST_CTR, which SOFT_RST keeps (TESTING bug #91)."""
+        self.__init__(U={0: 1, 1: 2, 2: 4}[(self.version >> 4) & 3], pad=bool(self.version & 0x40))
+
+    def _last(self):
+        if self.enc is not None and self.enc.last_sid is not None:
+            return self.enc.last_sid, self.enc.last_ctr
+        return self.por_last
+
+    def _rewind_bad(self, sid, ctr0):
+        """nv_axil_regs.v `rewind_bad`: a SID with the base of LAST_SID must be newer than (LAST_SID, LAST_CTR)."""
+        last = self._last()
+        if last is None or (sid >> 16) != (last[0] >> 16):
+            return False
+        lo, llo = sid & 0xFFFF, last[0] & 0xFFFF
+        return not (lo > llo or (lo == llo and ctr0 > last[1]))
 
     # registers
     def write(self, addr, value):
@@ -75,6 +93,7 @@ class MockBackend:
         if addr != CTRL:
             return
         if value & SRST:
+            self.por_last = self._last()
             self.enc, self.enable = None, False
             return
         if value & COMMIT:
@@ -122,7 +141,11 @@ class MockBackend:
         cfg, sk, sid, ctr0, at = self._shadow()
         try:
             if self.enc is None or not self.enable:
+                if self._rewind_bad(sid, ctr0):
+                    raise ConfigError(CFG_REWIND, "SID / CTR0 not newer than LAST_SID / LAST_CTR")
+                last = self._last()
                 self.enc = Encryptor(sk, sid, cfg, ctr0)
+                self.por_last = last
             else:
                 self.out += self.enc.commit(at, cfg=cfg, subkeys=sk, sid=sid, ctr0=ctr0)
             self.code = CFG_NONE
@@ -171,23 +194,36 @@ class PynqBackend:
         if 4 * max_words > self.DMA_MAX_BYTES or max_packet_bytes > self.DMA_MAX_BYTES:
             raise ValueError(f"max_words {max_words} ({4 * max_words} B) or max_packet_bytes {max_packet_bytes} "
                              f"exceeds one DMA transfer ({self.DMA_MAX_BYTES} B, c_sg_length_width 23)")
-        from pynq import Overlay, allocate
+        from pynq import allocate
+        self.bitfile, self.fclk_mhz = bitfile, fclk_mhz
+        self._load(verbose=True)
+        self.inbuf = allocate(shape=(max_words,), dtype=np.uint32)
+        self.outbuf = allocate(shape=(max_packet_bytes // 4,), dtype=np.uint32)
+        self.timeout_s, self.quiet_s = timeout_s, quiet_s
+        self.armed = False
+
+    def _load(self, verbose=False):
+        from pynq import Clocks, Overlay
         from system.board.pynq_driver import built_fclk_mhz, choose_fclk
-        self.ol = Overlay(str(bitfile))
+        self.ol = Overlay(str(self.bitfile))
         # PYNQ copies the .hwh's FCLK0 dividers, which assume Vivado's IO PLL: a 100 MHz image then runs at
         # 62.5 MHz on the PYNQ-Z2 (paper-1 bug #44). Set FCLK0 to the clock the image was built for.
-        from pynq import Clocks
-        target, note = choose_fclk(built_fclk_mhz(bitfile), Clocks.fclk0_mhz, fclk_mhz)
-        if note:
+        target, note = choose_fclk(built_fclk_mhz(self.bitfile), Clocks.fclk0_mhz, self.fclk_mhz)
+        if note and verbose:
             print(note)
         if target:
             Clocks.fclk0_mhz = target
         self.fabric_mhz = Clocks.fclk0_mhz
         self.ip = self.ol.nv
         self.dma = self.ol.dma
-        self.inbuf = allocate(shape=(max_words,), dtype=np.uint32)
-        self.outbuf = allocate(shape=(max_packet_bytes // 4,), dtype=np.uint32)
-        self.timeout_s, self.quiet_s = timeout_s, quiet_s
+        for ch in (self.dma.sendchannel, self.dma.recvchannel):
+            if hasattr(ch, "start"):
+                ch.start()                                # run bit set (no-op if pynq already started it)
+
+    def power_on_reset(self):
+        """Reload the bitstream: every flip-flop returns to its configuration value, as at power-on. This is the
+        only way from the PS to clear LAST_SID / LAST_CTR, which SOFT_RST keeps by design (TESTING bug #91)."""
+        self._load()
         self.armed = False
 
     def write(self, addr, value):
@@ -259,6 +295,9 @@ class NvIP:
 
     def version(self):
         return self.b.read(VERSION)
+
+    def power_on_reset(self):
+        self.b.power_on_reset()
 
     def _shadow(self, subkeys, sid, cfg, ctr0=0, at=0):
         w = self.b.write

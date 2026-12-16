@@ -74,10 +74,12 @@ def test_board_mock_first_contact_and_replay(tmp_path):
     assert "FAIL" not in out
     fc = json.loads((tmp_path / "first_contact.json").read_text(encoding="utf-8"))
     assert fc["build"] == {"pad": True, "U": 2, "L": 1} and all(v["pass"] for v in fc["cases"].values())
-    run(["-m", "system.board.neuro.nv_replay", "--synthetic", "--mock", "--max-rate", "--out", str(tmp_path)],
-        cwd=ROOT / "software")
-    r = json.loads((tmp_path / "replay_synthetic_max.json").read_text(encoding="utf-8"))
-    assert r["bit_exact"] and r["packets"] > 100
+    for level in (3, 4):                     # one file per level: they used to overwrite each other (bug #92)
+        run(["-m", "system.board.neuro.nv_replay", "--synthetic", "--mock", "--max-rate", "--level", str(level),
+             "--out", str(tmp_path)], cwd=ROOT / "software")
+    for level in (3, 4):
+        r = json.loads((tmp_path / f"replay_synthetic_max_L{level}.json").read_text(encoding="utf-8"))
+        assert r["bit_exact"] and r["packets"] > 100 and r["level"] == level
     run(["experiments/neuro_board_tables.py", "--dir", str(tmp_path)])
 
 
