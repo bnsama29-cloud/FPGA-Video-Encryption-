@@ -213,3 +213,33 @@ is safe when it is not 0xFF, would not become 0xFF and does not follow 0xFF, so 
 stay intact and only the Ascon tag can reveal the change. A shot with no safe beat waits for the next
 frame. Frames must be separated by at least one idle clock (the DMA always does this).
 `board_sender --mock-tamper` emulates it for rehearsals (`tamper_shot` on the sender control port).
+
+## 11. Authenticated capture time and event markers (ARM side, 20 Dec 2026; `software/link/timemark.py`)
+
+An optional APP12 segment that the ARM adds to a finished frame (after the E5 shuffle, before `link.pad`), so
+the bytes of contract v2/v3 that the FPGA and the golden model produce do not change and no RTL is involved.
+Decoders skip APP12; the receiver splits it off before `receive_frame`, so the frame tag is checked on the
+usual bytes. Inserted right after APP0 (JFIF stays first).
+
+| Field | Bytes | Value |
+|---|---|---|
+| ident | 4 | `SJTM` |
+| version | 1 | 1 |
+| clock | 1 | how the sender's clock is set: 0 free-running, 1 NTP, 2 PTP, 3 GPS (`sender.clock`) |
+| capture_us | 8 | capture time, Unix microseconds on the sender's clock, big-endian |
+| n | 1 | number of markers, 0..8 |
+| markers | 8 × n | each: kind (1: 1 operator, 2 rekey, 3 mode, 4 alarm, 5 sensor), seq (1, per session, wraps), value (4), age_ms (2: event time = capture_us − 1000 × age_ms); big-endian |
+| tag | 16 | Ascon-MAC(K_tm, nonce(session_id, frame_ctr, 1), AD = all bytes above ‖ the frame's 16-byte tag) |
+
+K_tm = Ascon-MAC(K, nonce(0, 0, 0), AD = `SJ capture time mark`), K = the frame's key. Like the E5 shuffle key
+(§8.6) it is a separate derivation under nonce(0,0,0), which no frame uses, so no (key, nonce) pair of the frame
+is reused; the frame tag in the AD and the counter in the nonce bind the mark to exactly one frame.
+
+Sender (`sender.timemark = true`): capture time = when the frame was read from the camera or file. A marker
+rides on every frame from the one after its event until the receiver's authenticated heartbeat reports a newest
+good frame at or after the first frame that carried it (at most `sender.timemark_repeat` frames, default 50).
+Receiver (`receiver.timemark`): `off` ignores marks; `check` (default) verifies a mark when present; `require`
+also rejects frames without one. A frame whose mark fails is rejected and counted as a tag failure, like a
+frame whose own tag fails. Markers are shown once per sequence number (`marker` telemetry events);
+`python -m link.timeline` exports the timeline and joins other time series to it. Cost: 35 bytes per frame
+plus 8 per marker (`experiments/timemark_test.py`, X36).

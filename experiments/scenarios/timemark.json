@@ -1,0 +1,13 @@
+{
+  "name": "timemark",
+  "about": "~70 s: authenticated capture time with operator and sensor markers, an operator rekey and one bitflip attack (alarm and mode markers). Run with experiments/timemark_test.py --live.",
+  "end_s": 70,
+  "steps": [
+    {"at": 8,  "sender": {"cmd": "marker", "kind": "operator", "value": 1}},
+    {"at": 16, "sender": {"cmd": "marker", "kind": "sensor", "value": 1001}},
+    {"at": 24, "sender": {"cmd": "rekey"}},
+    {"at": 32, "sender": {"cmd": "marker", "kind": "operator", "value": 2}},
+    {"at": 40, "attack": "bitflip", "duration": 6},
+    {"at": 60, "sender": {"cmd": "marker", "kind": "sensor", "value": 1002}}
+  ]
+}

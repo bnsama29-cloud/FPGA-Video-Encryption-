@@ -14,6 +14,10 @@ are in the docstring at the start of its block.
                      source                                                       (17 Oct, ~30-45 min, CPU only)
   JOB = "journal"    the journal's software phase on branch journal-version: Xiph, privacy, size, faults,
                      EtC/Tang, containers, ASIC, rekey, cameras, repeats, learned attacker (6 Nov, ~6-7 h, GPU)
+  JOB = "semester_a" / "semester_b" / "semester_c"   4th-semester journal runs, one per Kaggle account, run
+                     in parallel (docs/JOURNAL_SEMESTER.md): A order statistics, side channel, receiver
+                     capacity (CPU ~3 h); B network sweep, 8 cameras, fingerprinting, soak (CPU ~9 h);
+                     C stronger learned attacker (GPU ~6 h)
 
 The first four have been run; their results are in results/ (simulation, extra, research, final).
 Each block below is the original script, byte for byte apart from the indentation.
@@ -1491,5 +1495,202 @@ board phase.
         print("FAILED:", *fails, sep="\n  ")
     print("Download journal_results.zip from the Output tab.")
 
+elif JOB in ("semester_a", "semester_b", "semester_c"):
+    """4th-semester journal experiments (docs/JOURNAL_SEMESTER.md), split over three Kaggle accounts so all three
+run at the same time. One account per JOB; each writes its own zip:
+
+  semester_a  CPU only, ~3 h
+      X31  E5 segment order statistics: 320x240 .. 1920x1088, 5000 frame counters
+      X32  side channel on the emulated IP with Xiph content (the size part; time needs the board)
+      X34  receiver capacity on Kaggle's x86 CPU (the server row next to the laptop and the Pi 5)
+      X14b chosen-plaintext test on Foreman and Akiyo (all levels)
+  semester_b  CPU only, ~8-9 h
+      X33  network sweep in simulation: 6 loss rates x 3 jitter levels, 5 attacks per level
+      X22b 1, 2, 4 and 8 cameras on one receiver
+      X8b  which video is playing (Schuster et al.) from frame sizes on six Xiph sequences, with padding
+      X35  soak in simulation for 6 h (last; fills the rest of the session)
+  semester_c  GPU T4, ~5-7 h
+      X18b stronger learned attacker: 320x240 (was 160x128) and a PatchGAN (adversarial) variant, trained on
+           the open Blender clips + Xiph, tested on Foreman and Hall Monitor
+
+HOW TO RUN (each account)
+  1. Notebook settings: Internet ON (phone-verified account); semester_c: Accelerator GPU T4.
+  2. Paste this whole file into ONE code cell, set JOB below -> Save Version -> "Save & Run All (Commit)".
+     The browser can be closed; the run continues up to Kaggle's 12 h limit.
+  3. Download semester_<a|b|c>_results.zip from the version's Output tab (rewritten after every step).
+  QUICK = True first: ~15 min smoke test of every step (tiny sizes; numbers mean nothing).
+The scripts are on tom's fork until the journal PR is merged upstream: REPO_URL / BRANCH below.
+"""
+    # ============================ SETTINGS =======================================
+    QUICK = False
+    REPO_URL = "https://github.com/vij-ship-it/FPGA-Video-Encryption-.git"     # upstream once merged there
+    BRANCH = "journal-version"
+    XIPH = ["akiyo_cif", "foreman_cif", "news_cif", "hall_monitor_cif", "mobile_cif", "mother_daughter_cif"]
+    OPEN_CLIPS = {
+        "sintel_trailer": "https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4",
+        "tearsofsteel": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+    }
+    SOAK_HOURS = 6.0
+    # =============================================================================
+
+    import glob, json, os, pathlib, shutil, subprocess, time, urllib.request
+
+    PART = JOB[-1]
+    T_START = time.time()
+    ON_KAGGLE = os.path.exists("/kaggle")
+    WORK = pathlib.Path(os.environ.get("WORK", "/kaggle/working" if ON_KAGGLE else "/tmp/kswork"))
+    WORK.mkdir(parents=True, exist_ok=True)
+    QUICK = os.environ.get("QUICK", str(QUICK)) == "True"
+    BRANCH = os.environ.get("BRANCH", BRANCH)
+    REPO_URL = os.environ.get("REPO_URL", REPO_URL)
+    REPO, OUT = WORK / "repo", "sim_out/semester"
+    ENV = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONPATH": f"{REPO}/software:{REPO}"}
+    LOG = []
+    NAME = f"semester_{PART}_results"
+
+    def sh(cmd, sec, step, tail=12, cwd=None):
+        t0 = time.time()
+        print(f"\n=== [{sec}] {step}   (t = {(t0 - T_START) / 60:.0f} min)\n$ {cmd}", flush=True)
+        p = subprocess.run(cmd, shell=True, cwd=cwd or REPO, env=ENV, capture_output=True, text=True)
+        print("\n".join((p.stdout + p.stderr).strip().splitlines()[-tail:]))
+        LOG.append((sec, step, "PASS" if p.returncode == 0 else "FAIL", round(time.time() - t0, 1)))
+        print(f"--> {LOG[-1][2]} in {LOG[-1][3]:.0f} s", flush=True)
+        return p.returncode == 0
+
+    def checkpoint():
+        res = WORK / NAME
+        if res.exists():
+            shutil.rmtree(res)
+        res.mkdir()
+        for sub in ("semester", "chosen_plaintext"):
+            if (REPO / "sim_out" / sub).exists():
+                shutil.copytree(REPO / "sim_out" / sub, res / sub,
+                                ignore=shutil.ignore_patterns("*.npz", "*.pt", "events.jsonl", "lib", "*.lib"))
+        for f in glob.glob(f"{WORK}/data/*/manifest.md"):
+            shutil.copy(f, res / "xiph_manifest.md")
+        (res / "run_log.json").write_text(json.dumps(dict(job=JOB, log=LOG, quick=QUICK, branch=BRANCH,
+                                                          repo=REPO_URL, minutes=round((time.time() - T_START) / 60, 1)),
+                                                     indent=1))
+        shutil.make_archive(str(WORK / NAME), "zip", res)
+        print(f"[checkpoint] {NAME}.zip {round((WORK / (NAME + '.zip')).stat().st_size / 1e6, 1)} MB", flush=True)
+
+    def fetch(url, dest):
+        if dest.exists() and dest.stat().st_size > 0:
+            return True
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
+                shutil.copyfileobj(r, f)
+            return dest.stat().st_size > 1000
+        except Exception as e:
+            print(f"  download failed: {url}: {e}")
+            if dest.exists():
+                dest.unlink()
+            return False
+
+    # ============================ 0. SETUP =======================================
+    if REPO.exists():
+        shutil.rmtree(REPO)
+    if not sh(f"git clone --depth 1 -b {BRANCH} {REPO_URL} {REPO}", "setup", f"clone ({BRANCH})", cwd=WORK, tail=2):
+        raise SystemExit(f"could not clone branch {BRANCH} of {REPO_URL}")
+    if not (REPO / "experiments" / "e5_order_stats.py").exists():
+        raise SystemExit(f"branch {BRANCH} has no semester scripts yet: merge the journal-semester PR first, or set "
+                         "BRANCH to the PR's branch")
+    sh("python -m pip install -q -e . cryptography scikit-image opencv-python-headless pillow matplotlib tomli "
+       "numpy scipy kyber-py", "setup", "pip install", tail=2)
+    DATA = WORK / "data"
+    DATA.mkdir(exist_ok=True)
+    xiph = XIPH[:2] if QUICK else (XIPH if PART != "a" else ["foreman_cif", "akiyo_cif"])
+    sh(f"python software/scripts/get_xiph.py {' '.join(xiph)} --out {DATA}/xiph" + (" --frames 60" if QUICK else ""),
+       "setup", "Xiph test sequences", tail=8)
+    SEQ = {n: str(DATA / "xiph" / f"{n}.mp4") for n in xiph if (DATA / "xiph" / f"{n}.mp4").exists()}
+    print("Xiph:", list(SEQ), flush=True)
+    checkpoint()
+    CIF = "--size 352x288"
+
+    # ============================ A: CPU, statistics and capacity ==================
+    if PART == "a":
+        sizes = "320x240 640x480" if QUICK else "320x240 640x480 1280x720 1920x1088"
+        sh(f"python experiments/e5_order_stats.py --sizes {sizes} --frames {200 if QUICK else 5000} "
+           f"--out {OUT}/e5_order_stats", "X31", "E5 order statistics", tail=12)
+        checkpoint()
+        src = SEQ.get("foreman_cif", "synthetic")
+        sc = f"{OUT}/side_channel_mock"
+        if sh(f"python -m system.board.side_channel_capture --mock-lanes 2 --mock-e5 --source '{src}' {CIF} "
+              f"--frames {20 if QUICK else 400} --out {sc}", "X32", "side channel capture (emulated IP)"):
+            sh(f"python experiments/side_channel.py --csv {sc}/capture.csv --out {sc}", "X32", "side channel t-test",
+               tail=14)
+        checkpoint()
+        sh(f"python experiments/receiver_capacity.py --sizes {sizes} --modes 0 2 5 --frames {6 if QUICK else 40} "
+           f"--threads 4 --label kaggle_cpu --out {OUT}/receiver_capacity", "X34", "receiver capacity (Kaggle CPU)",
+           tail=14)
+        checkpoint()
+        for n, v in SEQ.items():
+            sh(f"python experiments/chosen_plaintext.py --video '{v}' {CIF} --frames {2 if QUICK else 6} --name {n}",
+               "X14b", f"chosen plaintext {n}", tail=10)
+        checkpoint()
+
+    # ============================ B: CPU, network, scale, long run ===============
+    if PART == "b":
+        grid = "--loss 0 0.05 --jitter 0 --end 50" if QUICK else \
+            "--loss 0 0.01 0.02 0.05 0.10 0.20 --jitter 0 10 30 --end 150"
+        sh(f"python experiments/network_sweep.py {grid} --out {OUT}/network_sweep", "X33", "network sweep", tail=26)
+        checkpoint()
+        sh(f"python experiments/multi_camera.py --cameras 1 2 {'' if QUICK else '4 8'} --out {OUT}/multi_camera",
+           "X22b", "1-8 cameras", tail=10)
+        checkpoint()
+        if len(SEQ) >= 2:
+            sh(f"python experiments/video_fingerprint.py --sources {' '.join(repr(v) for v in SEQ.values())} {CIF} "
+               f"--frames {60 if QUICK else 300} --queries {50 if QUICK else 300} --name xiph "
+               f"--out {OUT}/video_fingerprint", "X8b", "video identification from sizes", tail=14)
+            checkpoint()
+        left_h = 11.3 - (time.time() - T_START) / 3600                     # stay inside Kaggle's 12 h
+        hours = 0.05 if QUICK else max(0.5, min(SOAK_HOURS, left_h))
+        sh(f"python experiments/soak.py --hours {hours:.2f} --rekey-min 10 --attack-every 30 --out {OUT}/soak_sim",
+           "X35", f"soak {hours:.1f} h (simulation)", tail=30)
+        checkpoint()
+
+    # ============================ C: GPU, stronger learned attacker ==============
+    if PART == "c":
+        try:
+            import torch
+            HAVE_GPU = torch.cuda.is_available()
+        except Exception:
+            HAVE_GPU = False
+        print("GPU:", HAVE_GPU, flush=True)
+        OPEN = {}
+        if not QUICK:
+            for name, url in OPEN_CLIPS.items():
+                dest = DATA / (name + pathlib.Path(url).suffix)
+                if fetch(url, dest):
+                    OPEN[name] = str(dest)
+        test = [SEQ[n] for n in ("foreman_cif", "hall_monitor_cif") if n in SEQ]
+        train = list(OPEN.values()) + [SEQ[n] for n in SEQ if SEQ[n] not in test]
+        if not (HAVE_GPU or QUICK):
+            print("No GPU: set Accelerator to GPU T4 and run again.")
+        elif train and test:
+            runs = [("learned_320", "--size 96x64 --frames 60 --test-frames 40 --epochs 1" if QUICK else
+                     "--size 320x240 --frames 4000 --test-frames 300 --stride 2 --epochs 30 --width 48 --batch 8"),
+                    ("learned_gan", "--size 96x64 --frames 60 --test-frames 40 --epochs 1 --adv 0.01" if QUICK else
+                     "--size 160x128 --frames 6000 --test-frames 400 --stride 2 --epochs 35 --width 48 --adv 0.01")]
+            for name, args in runs:
+                sh(f"python experiments/learned_attack.py --train-source '{','.join(train)}' "
+                   f"--test-source '{','.join(test)}' --modes E2 E4 E5 {args} --out {OUT}/{name}", "X18b",
+                   f"learned attacker {name}", tail=14)
+                checkpoint()
+        else:
+            print("no training or test video: check the Xiph download above")
+
+    # ============================ SUMMARY ========================================
+    checkpoint()
+    w = max(len(s) for _, s, _, _ in LOG)
+    print("\n" + "\n".join(f"{sec:<10}{s:<{w + 2}}{st:<6}{t:>7.0f} s" for sec, s, st, t in LOG))
+    fails = [f"{sec}: {s}" for sec, s, st, _ in LOG if st != "PASS"]
+    print(f"\n{len(LOG) - len(fails)} passed, {len(fails)} failed, {(time.time() - T_START) / 3600:.2f} h")
+    if fails:
+        print("FAILED:", *fails, sep="\n  ")
+    print(f"Download {NAME}.zip from the Output tab.")
+
 else:
-    raise SystemExit(f"unknown JOB {JOB!r}: complete | remaining | research | final | references | benchmark | journal")
+    raise SystemExit(f"unknown JOB {JOB!r}: complete | remaining | research | final | references | benchmark | "
+                     "journal | semester_a | semester_b | semester_c")

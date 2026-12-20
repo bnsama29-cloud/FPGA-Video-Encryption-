@@ -10,6 +10,7 @@ it does is reported to the dashboard bus.
 
 The board version (board/, later) does the same with the FPGA doing the encode.
 """
+import glob
 import json
 import threading
 import time
@@ -17,11 +18,41 @@ from collections import deque
 
 import cv2
 
-from . import config, keys, wire
+from . import config, keys, timemark, wire
 from .backends import make_encoder
 from .defence import MODES, Window, make_policy, threat_score
 from .feedback import FeedbackReader
 from .sources import open_source
+
+
+def _temp_reader():
+    """A function returning the chip temperature in deg C, or None where none can be read. Tried in order:
+    the Zynq XADC through Linux IIO (PYNQ-Z2: in_temp0_raw/_offset/_scale, millidegrees), then
+    /sys/class/thermal/thermal_zone0 (Raspberry Pi 5, most Linux laptops). Used by the 24 h soak
+    (experiments/soak.py) to show the temperature next to the frame rate; read once per defence window."""
+    for d in sorted(glob.glob("/sys/bus/iio/devices/iio:device*")):
+        try:
+            if "xadc" not in open(f"{d}/name").read():
+                continue
+            off = float(open(f"{d}/in_temp0_offset").read())
+            scale = float(open(f"{d}/in_temp0_scale").read())
+            raw_path = f"{d}/in_temp0_raw"
+            return lambda: round((float(open(raw_path).read()) + off) * scale / 1000, 1)
+        except (OSError, ValueError):
+            continue
+    zone = "/sys/class/thermal/thermal_zone0/temp"
+    try:
+        float(open(zone).read())
+        return lambda: round(float(open(zone).read()) / 1000, 1)
+    except (OSError, ValueError):
+        return lambda: None
+
+
+def _safe(fn):
+    try:
+        return fn()
+    except (OSError, ValueError):
+        return None
 
 
 class Sender:
@@ -33,6 +64,9 @@ class Sender:
         self.ratchet = keys.Ratchet(self.master, 0)
         self.fb = FeedbackReader(keys.feedback_key(self.master))
         self.mode = s["mode"]
+        self.read_temp = _temp_reader()
+        self.markers = []                 # [kind, value, seq, t_event, first ctr carried, times carried]
+        self.marker_seq = 0
         self.encoder = make_encoder(s["encoder"], s["quality"])
         if self.encoder.name == "rtl" and cfg["defence"]["max_mode"] == "E5":
             cfg["defence"]["max_mode"] = "E4"          # the RTL has no restart markers yet
@@ -117,12 +151,24 @@ class Sender:
                 self.fps = max(0.2, float(cmd["fps"]))
             elif c == "pause":
                 self.paused = bool(cmd.get("on", True))
+            elif c == "marker":                        # an operator / sensor event on the video timeline
+                self._mark(cmd.get("kind", "operator"), int(cmd.get("value", 0)))
             elif c in self.extra_control:
                 self.extra_control[c](cmd)
         self.bus.event("control", cmd=cmd)
 
+    def _mark(self, kind, value):
+        """Queue an event marker for the next frame's time mark (called with self.lock held)."""
+        if self.cfg["sender"].get("timemark") and len(self.markers) < timemark.MAX_MARKERS:
+            k = timemark.KIND.get(kind, kind if isinstance(kind, int) else 1)
+            self.markers.append([k, value, self.marker_seq & 0xFF, time.time(), None, 0])
+            self.bus.event("marker_sent", marker=timemark.KIND_NAME.get(k, str(k)), value=value,
+                           seq=self.marker_seq & 0xFF)
+            self.marker_seq += 1
+
     def _rekey(self, reason):
         self.ratchet.forward()            # one-way: the old key is overwritten
+        self._mark("rekey", self.ratchet.epoch)
         self.bus.event("rekey", epoch=self.ratchet.epoch, session=f"{self.session_id:016x}", reason=reason)
 
     # ------------------------------------------------------------- defence
@@ -141,6 +187,12 @@ class Sender:
                 self._rekey(dec.reason)
             old = self.mode
             self.mode = self.manual_mode or dec.mode
+            if self.mode != old:
+                self._mark("mode", MODES.index(self.mode))
+            th = threat_score(f)
+            if th >= 0.5 and not getattr(self, "_alarm_on", False):
+                self._mark("alarm", int(1000 * th))
+            self._alarm_on = th >= 0.5
         payload = self.payload_bits or 1
         self.bus.event("window", mode=self.mode, prev_mode=old, epoch=self.ratchet.epoch,
                        session=f"{self.session_id:016x}", policy=self.policy.name, reason=dec.reason,
@@ -152,7 +204,8 @@ class Sender:
                        enc_fraction=round(self.enc_bits / payload, 4),
                        frames=self.frames_sent, fps=round(self.measured_fps, 2),
                        encode_ms=round(1000 * self.t_encode, 1), policy_info=self.policy.info(),
-                       encoder=self.encoder.name)   # also here: a dashboard opened after sender.start never saw it
+                       encoder=self.encoder.name,   # also here: a dashboard opened after sender.start never saw it
+                       temp_c=_safe(self.read_temp))
         self.enc_bits = self.payload_bits = self.frames_sent = 0
 
     # ---------------------------------------------------------------- main
@@ -180,10 +233,11 @@ class Sender:
                     continue
                 next_t = max(next_t + 1.0 / self.fps, now - 0.5)
                 rgb = self.source.read()
+                t_cap = time.time()                   # capture time: when the frame left the camera / file
                 if rgb is None:
                     print("sender: end of video")
                     break
-                self.send_frame(rgb)
+                self.send_frame(rgb, t_cap)
                 n_fps += 1
                 if now - t_fps >= 1.0:
                     self.measured_fps, t_fps, n_fps = n_fps / (now - t_fps), now, 0
@@ -193,14 +247,30 @@ class Sender:
         if hasattr(self.policy, "save") and getattr(self.policy, "memory_file", None):
             self.policy.save()
 
-    def send_frame(self, rgb):
+    def send_frame(self, rgb, t_cap=None):
         with self.lock:
             key, sid, ctr, mode = self.ratchet.key, self.session_id, self.ctr, self.mode
             self.ctr += 1
+            # a marker is acknowledged once the receiver's newest good frame (authenticated heartbeat) is one
+            # that carried it: it rides on every frame from its first, so last_good >= first means it arrived
+            limit = max(1, int(self.cfg["sender"].get("timemark_repeat", 50)))
+            self.markers = [m for m in self.markers
+                            if not (m[4] is not None and self.last_rx_ctr >= m[4]) and m[5] < limit]
+            markers = self.markers[:timemark.MAX_MARKERS]
+            for m in markers:
+                m[4] = ctr if m[4] is None else m[4]
+                m[5] += 1
+            markers = [list(m) for m in markers]
         t0 = time.perf_counter()
         out = self.encoder.encode(rgb, key, sid, ctr, mode)
         self.t_encode = time.perf_counter() - t0
-        jpeg = self.padder.pad(out.jpeg)          # link.pad (size side channel); "none" = unchanged
+        jpeg = out.jpeg
+        if self.cfg["sender"].get("timemark"):    # authenticated capture time + markers, bound to this frame
+            t_cap = t_cap or time.time()
+            mk = [(k, v, seq, 1000 * max(0.0, t_cap - t_ev)) for k, v, seq, t_ev, _, _ in markers]
+            jpeg = timemark.attach(jpeg, key, int(1e6 * t_cap),
+                                   timemark.CLOCK.get(self.cfg["sender"].get("clock", "free"), 0), mk)
+        jpeg = self.padder.pad(jpeg)              # link.pad (size side channel); "none" = unchanged
         wire.send_message(self.vsock, self.vaddr, wire.VIDEO, jpeg, ctr, stream=0,
                           size=self.cfg["link"]["fragment"])
         self.enc_bits += out.enc_bits
