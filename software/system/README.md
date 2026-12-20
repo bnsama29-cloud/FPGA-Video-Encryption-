@@ -9,6 +9,8 @@ software/system/
 │   ├── pynq_driver.py            driver for the encoder IP: register sequence, DMA, cycle counters
 │   ├── first_contact.py          bit-exact gate on the board (every level vs the golden model), then timing
 │   ├── board_sender.py           the board as the camera node of software/link/ (key exchange, policy, padding)
+│   ├── side_channel_capture.py   fixed-vs-random timing and size traces for the side-channel test (X32)
+│   ├── power_load.py             idle / FPGA / ARM phases of fixed length for a USB power meter (X1)
 │   ├── fast_e5.py, native/       E5 segment order in C (falls back to the model)
 │   ├── block_design.tcl          Zynq PS + AXI DMA + encoder -> .bit + .hwh (driven by hardware/vivado/run_vivado_day.py)
 │   ├── sjpeg_bd_top.v, sjpeg_lanes_bd_top.v   block-design wrappers with AXI interface attributes
@@ -22,6 +24,7 @@ software/system/
 ├── baselines/
 │   ├── bench_software_codecs.py  software codecs and ciphers per frame on the host
 │   ├── energy_table.py           energy per frame from measured fps and power (or Vivado's estimate)
+│   ├── meter_import.py           USB meter log -> watts per phase and mJ per frame above idle (X1)
 │   └── stream_protection.py      SRTP, DTLS, ChaCha20-Poly1305 and whole-frame Ascon next to ours (journal X24)
 ├── attacks/
 │   ├── jigsaw_attack.py          greedy jigsaw solver against E5
@@ -31,6 +34,7 @@ software/system/
 │   ├── format_compliance.py      which decoders and containers (AVI, MKV, MOV) open each level
 │   ├── visual_security_grid.py   no key / eavesdropper / key holder, per level
 │   └── results_tables.py           result tables from the result files
+├── pi5/                          Raspberry Pi 5: set-up (hotspot, time server), netem, roles (README.md)
 ├── kaggle/kaggle_runs.py         reruns the GPU and long-CPU experiments in one cloud session
 └── clips_manifest.md             the private test clips, identified by SHA-256 (never committed)
 ```
