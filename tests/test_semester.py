@@ -220,3 +220,19 @@ def test_timemark_live_link_delivers_every_marker():
     assert L["frames_with_mark"] > 300 and L["frames"].get("ok") == L["frames_with_mark"]
     assert L["markers_sent"] >= 6 and not L["markers_lost"], L
     assert L["mitigated"] == "1/1" and L["false_alarm_windows"] == 0, L
+
+
+def test_soak_late_frames_are_not_rejections(tmp_path):
+    """Bug #95: the 6 h Kaggle soak (semester_b) reported 57 'rejected' frames in calm minutes; all 57 were 'late'
+    (valid tag, overtaken by a newer frame through benign reordering), not tag failures or replays."""
+    import soak
+    ev = [dict(src="receiver", kind="frame", verdict="ok", latency_ms=10, t=i) for i in range(30)]
+    ev += [dict(src="receiver", kind="frame", verdict="late", t=31), dict(src="receiver", kind="frame", verdict="late", t=32)]
+    r = soak.minute_row(1, 60.0, ev, lambda t: False, [])
+    with open(tmp_path / "minutes.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=soak.COLS)
+        w.writeheader()
+        w.writerow(r)
+    s = soak.summarise(tmp_path)
+    assert (s["rejected_in_calm_minutes"], s["late_in_calm_minutes"]) == (0, 2), \
+        f"got rejected {s['rejected_in_calm_minutes']}, late {s['late_in_calm_minutes']}; expected 0 and 2"

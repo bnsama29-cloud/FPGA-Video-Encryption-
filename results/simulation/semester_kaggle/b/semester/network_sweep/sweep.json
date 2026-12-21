@@ -1,0 +1,354 @@
+[
+ {
+  "level": "loss0_jit0_del20",
+  "loss": 0.0,
+  "jitter_ms": 0.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 1.097,
+  "mean_first_rejection_s": 0.071,
+  "false_alarm_windows": 0,
+  "calm_windows": 68,
+  "frames_ok_share": 0.8318,
+  "frames": {
+   "ok": 1162,
+   "tag-mismatch": 189,
+   "replay": 46
+  },
+  "latency_ms_median": 76
+ },
+ {
+  "level": "loss0_jit10_del20",
+  "loss": 0.0,
+  "jitter_ms": 10.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.692,
+  "mean_first_rejection_s": 0.063,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.834,
+  "frames": {
+   "ok": 1186,
+   "tag-mismatch": 186,
+   "malformed": 1,
+   "late": 2,
+   "replay": 47
+  },
+  "latency_ms_median": 14
+ },
+ {
+  "level": "loss0_jit30_del20",
+  "loss": 0.0,
+  "jitter_ms": 30.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.628,
+  "mean_first_rejection_s": 0.158,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8235,
+  "frames": {
+   "ok": 1143,
+   "late": 22,
+   "tag-mismatch": 177,
+   "malformed": 2,
+   "replay": 44
+  },
+  "latency_ms_median": 97
+ },
+ {
+  "level": "loss0.01_jit0_del20",
+  "loss": 0.01,
+  "jitter_ms": 0.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.62,
+  "mean_first_rejection_s": 0.067,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8361,
+  "frames": {
+   "ok": 1178,
+   "late": 1,
+   "tag-mismatch": 182,
+   "malformed": 2,
+   "replay": 46
+  },
+  "latency_ms_median": 14
+ },
+ {
+  "level": "loss0.01_jit10_del20",
+  "loss": 0.01,
+  "jitter_ms": 10.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.645,
+  "mean_first_rejection_s": 0.072,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8333,
+  "frames": {
+   "ok": 1085,
+   "late": 4,
+   "tag-mismatch": 170,
+   "malformed": 3,
+   "replay": 40
+  },
+  "latency_ms_median": 49
+ },
+ {
+  "level": "loss0.01_jit30_del20",
+  "loss": 0.01,
+  "jitter_ms": 30.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.671,
+  "mean_first_rejection_s": 0.113,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8163,
+  "frames": {
+   "ok": 1071,
+   "late": 25,
+   "tag-mismatch": 174,
+   "malformed": 2,
+   "replay": 40
+  },
+  "latency_ms_median": 97
+ },
+ {
+  "level": "loss0.02_jit0_del20",
+  "loss": 0.02,
+  "jitter_ms": 0.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.597,
+  "mean_first_rejection_s": 0.106,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8404,
+  "frames": {
+   "ok": 1027,
+   "tag-mismatch": 156,
+   "malformed": 1,
+   "replay": 38
+  },
+  "latency_ms_median": 26
+ },
+ {
+  "level": "loss0.02_jit10_del20",
+  "loss": 0.02,
+  "jitter_ms": 10.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.66,
+  "mean_first_rejection_s": 0.081,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8337,
+  "frames": {
+   "ok": 1018,
+   "late": 6,
+   "tag-mismatch": 157,
+   "malformed": 1,
+   "replay": 39
+  },
+  "latency_ms_median": 50
+ },
+ {
+  "level": "loss0.02_jit30_del20",
+  "loss": 0.02,
+  "jitter_ms": 30.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.622,
+  "mean_first_rejection_s": 0.161,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8228,
+  "frames": {
+   "ok": 1012,
+   "late": 20,
+   "tag-mismatch": 159,
+   "malformed": 1,
+   "replay": 38
+  },
+  "latency_ms_median": 93
+ },
+ {
+  "level": "loss0.05_jit0_del20",
+  "loss": 0.05,
+  "jitter_ms": 0.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.781,
+  "mean_first_rejection_s": 0.185,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8467,
+  "frames": {
+   "ok": 812,
+   "tag-mismatch": 120,
+   "replay": 25,
+   "late": 2
+  },
+  "latency_ms_median": 25
+ },
+ {
+  "level": "loss0.05_jit10_del20",
+  "loss": 0.05,
+  "jitter_ms": 10.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.823,
+  "mean_first_rejection_s": 0.196,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8397,
+  "frames": {
+   "ok": 812,
+   "tag-mismatch": 124,
+   "malformed": 3,
+   "replay": 27,
+   "late": 1
+  },
+  "latency_ms_median": 48
+ },
+ {
+  "level": "loss0.05_jit30_del20",
+  "loss": 0.05,
+  "jitter_ms": 30.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.618,
+  "mean_first_rejection_s": 0.153,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8311,
+  "frames": {
+   "ok": 807,
+   "late": 11,
+   "tag-mismatch": 124,
+   "malformed": 1,
+   "replay": 28
+  },
+  "latency_ms_median": 90
+ },
+ {
+  "level": "loss0.1_jit0_del20",
+  "loss": 0.1,
+  "jitter_ms": 0.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.792,
+  "mean_first_rejection_s": 0.24,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8353,
+  "frames": {
+   "ok": 568,
+   "tag-mismatch": 89,
+   "malformed": 1,
+   "replay": 21,
+   "late": 1
+  },
+  "latency_ms_median": 25
+ },
+ {
+  "level": "loss0.1_jit10_del20",
+  "loss": 0.1,
+  "jitter_ms": 10.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 1.048,
+  "mean_first_rejection_s": 0.255,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8399,
+  "frames": {
+   "ok": 509,
+   "tag-mismatch": 78,
+   "malformed": 2,
+   "replay": 12,
+   "late": 5
+  },
+  "latency_ms_median": 48
+ },
+ {
+  "level": "loss0.1_jit30_del20",
+  "loss": 0.1,
+  "jitter_ms": 30.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.647,
+  "mean_first_rejection_s": 0.171,
+  "false_alarm_windows": 0,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8305,
+  "frames": {
+   "ok": 544,
+   "late": 5,
+   "tag-mismatch": 85,
+   "replay": 21
+  },
+  "latency_ms_median": 88
+ },
+ {
+  "level": "loss0.2_jit0_del20",
+  "loss": 0.2,
+  "jitter_ms": 0.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 1.028,
+  "mean_first_rejection_s": 1.281,
+  "false_alarm_windows": 16,
+  "calm_windows": 69,
+  "frames_ok_share": 0.874,
+  "frames": {
+   "ok": 222,
+   "tag-mismatch": 22,
+   "late": 3,
+   "replay": 7
+  },
+  "latency_ms_median": 134
+ },
+ {
+  "level": "loss0.2_jit10_del20",
+  "loss": 0.2,
+  "jitter_ms": 10.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.671,
+  "mean_first_rejection_s": 0.241,
+  "false_alarm_windows": 17,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8185,
+  "frames": {
+   "ok": 203,
+   "tag-mismatch": 32,
+   "replay": 10,
+   "late": 3
+  },
+  "latency_ms_median": 151
+ },
+ {
+  "level": "loss0.2_jit30_del20",
+  "loss": 0.2,
+  "jitter_ms": 30.0,
+  "attacks": 5,
+  "mitigated": "5/5",
+  "mean_time_to_mitigate_s": 0.615,
+  "mean_first_rejection_s": 0.296,
+  "false_alarm_windows": 5,
+  "calm_windows": 69,
+  "frames_ok_share": 0.8711,
+  "frames": {
+   "ok": 250,
+   "tag-mismatch": 27,
+   "late": 3,
+   "replay": 7
+  },
+  "latency_ms_median": 148
+ }
+]

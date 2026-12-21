@@ -1,0 +1,51 @@
+{
+ "job": "semester_b",
+ "log": [
+  [
+   "setup",
+   "clone (journal-version)",
+   "PASS",
+   2.8
+  ],
+  [
+   "setup",
+   "pip install",
+   "PASS",
+   10.4
+  ],
+  [
+   "setup",
+   "Xiph test sequences",
+   "PASS",
+   34.4
+  ],
+  [
+   "X33",
+   "network sweep",
+   "PASS",
+   2708.0
+  ],
+  [
+   "X22b",
+   "1-8 cameras",
+   "PASS",
+   250.2
+  ],
+  [
+   "X8b",
+   "video identification from sizes",
+   "PASS",
+   1480.3
+  ],
+  [
+   "X35",
+   "soak 6.0 h (simulation)",
+   "PASS",
+   21601.8
+  ]
+ ],
+ "quick": false,
+ "branch": "journal-version",
+ "repo": "https://github.com/vij-ship-it/FPGA-Video-Encryption-.git",
+ "minutes": 434.8
+}

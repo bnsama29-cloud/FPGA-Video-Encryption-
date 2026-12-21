@@ -1,0 +1,9 @@
+{
+ "experiment": "X35 soak",
+ "hours": 6.0,
+ "rekey_min": 10.0,
+ "attack_every_min": 30.0,
+ "board": null,
+ "attacker": null,
+ "started": "Sun Dec 20 12:58:33 2026"
+}

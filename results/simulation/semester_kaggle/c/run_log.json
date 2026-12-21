@@ -1,0 +1,39 @@
+{
+ "job": "semester_c",
+ "log": [
+  [
+   "setup",
+   "clone (journal-version)",
+   "PASS",
+   2.5
+  ],
+  [
+   "setup",
+   "pip install",
+   "PASS",
+   7.6
+  ],
+  [
+   "setup",
+   "Xiph test sequences",
+   "PASS",
+   33.2
+  ],
+  [
+   "X18b",
+   "learned attacker learned_320",
+   "PASS",
+   4530.4
+  ],
+  [
+   "X18b",
+   "learned attacker learned_gan",
+   "PASS",
+   1817.7
+  ]
+ ],
+ "quick": false,
+ "branch": "journal-version",
+ "repo": "https://github.com/vij-ship-it/FPGA-Video-Encryption-.git",
+ "minutes": 106.6
+}

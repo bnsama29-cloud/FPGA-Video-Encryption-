@@ -1,0 +1,63 @@
+{
+ "job": "semester_a",
+ "log": [
+  [
+   "setup",
+   "clone (journal-version)",
+   "PASS",
+   1.8
+  ],
+  [
+   "setup",
+   "pip install",
+   "PASS",
+   8.0
+  ],
+  [
+   "setup",
+   "Xiph test sequences",
+   "PASS",
+   4.4
+  ],
+  [
+   "X31",
+   "E5 order statistics",
+   "PASS",
+   37.8
+  ],
+  [
+   "X32",
+   "side channel capture (emulated IP)",
+   "PASS",
+   1209.2
+  ],
+  [
+   "X32",
+   "side channel t-test",
+   "PASS",
+   0.2
+  ],
+  [
+   "X34",
+   "receiver capacity (Kaggle CPU)",
+   "PASS",
+   51.8
+  ],
+  [
+   "X14b",
+   "chosen plaintext foreman_cif",
+   "PASS",
+   4.0
+  ],
+  [
+   "X14b",
+   "chosen plaintext akiyo_cif",
+   "PASS",
+   3.1
+  ]
+ ],
+ "quick": false,
+ "branch": "journal-version",
+ "repo": "https://github.com/vij-ship-it/FPGA-Video-Encryption-.git",
+ "minutes": 22.0
+}
