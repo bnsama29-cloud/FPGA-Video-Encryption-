@@ -1,0 +1,105 @@
+{
+ "order": "C (fast_e5)",
+ "rows": [
+  {
+   "size": "320x240",
+   "segments": 300,
+   "frames": 5000,
+   "permutation_bits": 2041.3,
+   "uniform_seg0": {
+    "chi2": 26.44,
+    "dof": 19,
+    "p": 0.1184
+   },
+   "uniform_mid": {
+    "chi2": 14.74,
+    "dof": 19,
+    "p": 0.7387
+   },
+   "fixed_points_mean": 0.997,
+   "consecutive_same_share": 0.00336,
+   "consecutive_same_ideal": 0.00333,
+   "consecutive_corr_mean": 0.0007,
+   "consecutive_corr_max_abs": 0.2421,
+   "corr_bound_3sigma": 0.1732,
+   "corr_over_bound_share": 0.0034,
+   "key_bit_same_share": 0.00334,
+   "key_bit_corr_mean": -0.0032
+  },
+  {
+   "size": "640x480",
+   "segments": 1200,
+   "frames": 5000,
+   "permutation_bits": 10549.8,
+   "uniform_seg0": {
+    "chi2": 15.85,
+    "dof": 19,
+    "p": 0.6674
+   },
+   "uniform_mid": {
+    "chi2": 32.95,
+    "dof": 19,
+    "p": 0.0243
+   },
+   "fixed_points_mean": 1.018,
+   "consecutive_same_share": 0.00084,
+   "consecutive_same_ideal": 0.00083,
+   "consecutive_corr_mean": -0.0004,
+   "consecutive_corr_max_abs": 0.1039,
+   "corr_bound_3sigma": 0.0866,
+   "corr_over_bound_share": 0.0024,
+   "key_bit_same_share": 0.0008,
+   "key_bit_corr_mean": 0.0007
+  },
+  {
+   "size": "1280x720",
+   "segments": 3600,
+   "frames": 5000,
+   "permutation_bits": 37343.1,
+   "uniform_seg0": {
+    "chi2": 19.63,
+    "dof": 19,
+    "p": 0.417
+   },
+   "uniform_mid": {
+    "chi2": 15.9,
+    "dof": 19,
+    "p": 0.6637
+   },
+   "fixed_points_mean": 1.011,
+   "consecutive_same_share": 0.00028,
+   "consecutive_same_ideal": 0.00028,
+   "consecutive_corr_mean": 0.0001,
+   "consecutive_corr_max_abs": 0.0601,
+   "corr_bound_3sigma": 0.05,
+   "corr_over_bound_share": 0.003,
+   "key_bit_same_share": 0.00026,
+   "key_bit_corr_mean": -0.0009
+  },
+  {
+   "size": "1920x1088",
+   "segments": 8160,
+   "frames": 5000,
+   "permutation_bits": 94269.4,
+   "uniform_seg0": {
+    "chi2": 18.23,
+    "dof": 19,
+    "p": 0.507
+   },
+   "uniform_mid": {
+    "chi2": 30.49,
+    "dof": 19,
+    "p": 0.0459
+   },
+   "fixed_points_mean": 1.002,
+   "consecutive_same_share": 0.00012,
+   "consecutive_same_ideal": 0.00012,
+   "consecutive_corr_mean": -0.0002,
+   "consecutive_corr_max_abs": 0.043,
+   "corr_bound_3sigma": 0.0332,
+   "corr_over_bound_share": 0.0032,
+   "key_bit_same_share": 0.00012,
+   "key_bit_corr_mean": 0.0007
+  }
+ ]
+}

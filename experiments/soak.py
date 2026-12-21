@@ -91,9 +91,14 @@ def summarise(out):
         v = [num(r, k) for r in rs if num(r, k) is not None]
         return round(statistics.mean(v), 2) if v else None
     calm = [r for r in rows if not r["attack"]]
-    worst = max(rows, key=lambda r: (num(r, "rejected") or 0) if not r["attack"] else -1)
+    # Bug #95: "rejected" in minutes.csv counts every frame not shown, including "late" ones (valid tag, but older
+    # than the newest frame shown: benign reordering). Only tag failures, replays, malformed and stale-epoch frames
+    # are evidence of an attack, so the calm-minute check uses those; late frames are reported on their own.
+    attack_like = lambda r: sum(num(r, k) or 0 for k in ("tag_mismatch", "replay", "malformed", "stale_epoch"))
+    worst = max(rows, key=lambda r: attack_like(r) if not r["attack"] else -1)
     s = dict(minutes=len(rows), hours=round(len(rows) / 60, 2), frames_ok=tot("ok"), frames_lost=tot("lost"),
-             rejected_total=tot("rejected"), rejected_in_calm_minutes=int(sum(num(r, "rejected") or 0 for r in calm)),
+             rejected_total=tot("rejected"), rejected_in_calm_minutes=int(sum(attack_like(r) for r in calm)),
+             late_in_calm_minutes=int(sum(num(r, "late") or 0 for r in calm)),
              false_alarm_windows=tot("false_alarm_windows"), windows=tot("windows"), rekeys=tot("rekeys"),
              last_epoch=num(rows[-1], "epoch"), attack_minutes=len(rows) - len(calm),
              fps_first_hour=mean_of(first, "fps_mean"), fps_last_hour=mean_of(last, "fps_mean"),
@@ -102,10 +107,11 @@ def summarise(out):
              temp_first_hour=mean_of(first, "temp_c"), temp_last_hour=mean_of(last, "temp_c"),
              temp_max=max((num(r, "temp_c") for r in rows if num(r, "temp_c") is not None), default=None),
              rss_first_mb=num(rows[0], "rss_mb"), rss_last_mb=num(rows[-1], "rss_mb"),
-             worst_calm_minute=worst["minute"], worst_calm_minute_rejected=num(worst, "rejected"))
+             worst_calm_minute=worst["minute"], worst_calm_minute_rejected=attack_like(worst))
     md = [f"# Soak run: {out.name} (X35)", "", "| Measure | Value |", "|---|---|"]
     md += [f"| {k} | {v} |" for k, v in s.items()]
-    md += ["", "Rejected frames in calm minutes must be 0 apart from benign loss effects; fps and latency in the last "
+    md += ["", "Rejected frames in calm minutes (tag mismatch, replay, malformed, stale epoch) must be 0; late frames "
+           "(valid, but overtaken by a newer frame) come from benign reordering and are listed apart; fps and latency in the last "
            "hour should match the first hour; memory should not grow."]
     (out / "summary.json").write_text(json.dumps(s, indent=1))
     (out / "summary.md").write_text("\n".join(md) + "\n")

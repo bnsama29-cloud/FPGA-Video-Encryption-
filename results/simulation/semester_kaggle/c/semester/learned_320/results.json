@@ -1,0 +1,149 @@
+{
+  "E2": {
+    "replacement_attack": {
+      "psnr": 11.181847192273056,
+      "ssim": 0.3385569466445875,
+      "edge_corr": 0.4606855557633956
+    },
+    "learned_attack": {
+      "psnr": 9.51181121799841,
+      "ssim": 0.24795342520383779,
+      "edge_corr": 0.24333650661344328
+    },
+    "no_ciphertext_prior": {
+      "psnr": 7.68991173570743,
+      "ssim": 0.25297550468462754,
+      "edge_corr": -0.018123553107482576
+    },
+    "flat_true_mean_colour": {
+      "psnr": 12.905632472019688,
+      "ssim": 0.4798778252109299,
+      "edge_corr": 0.0
+    },
+    "prior_with_true_frame_stats": {
+      "psnr": 9.620024255248046,
+      "ssim": 0.2346542291466173,
+      "edge_corr": -0.015633028967920203
+    },
+    "prior_with_revealed_frame_stats": {
+      "psnr": 11.065729942577228,
+      "ssim": 0.3614436653553175,
+      "edge_corr": -0.017226026269834483
+    },
+    "learned_ssim_ci95": [
+      0.2452393723281283,
+      0.251033739546754
+    ],
+    "oracle_ssim_ci95": [
+      0.22915422982026498,
+      0.24007955862437066
+    ],
+    "adv_weight": 0.0,
+    "learned_edge_corr_ci95": [
+      0.2366595483051907,
+      0.2497280688237647
+    ],
+    "train_frames": 1893,
+    "test_frames": 300,
+    "epochs": 30,
+    "device": "cuda"
+  },
+  "E4": {
+    "replacement_attack": {
+      "psnr": 11.40038377600858,
+      "ssim": 0.3569681653132603,
+      "edge_corr": 0.44917392767289244
+    },
+    "learned_attack": {
+      "psnr": 9.420240817252157,
+      "ssim": 0.24834647438004662,
+      "edge_corr": 0.26360953777195684
+    },
+    "no_ciphertext_prior": {
+      "psnr": 7.68991173570743,
+      "ssim": 0.25297550468462754,
+      "edge_corr": -0.018123553107482576
+    },
+    "flat_true_mean_colour": {
+      "psnr": 12.905632472019688,
+      "ssim": 0.4798778252109299,
+      "edge_corr": 0.0
+    },
+    "prior_with_true_frame_stats": {
+      "psnr": 9.620024255248046,
+      "ssim": 0.2346542291466173,
+      "edge_corr": -0.015633028967920203
+    },
+    "prior_with_revealed_frame_stats": {
+      "psnr": 11.290410008565527,
+      "ssim": 0.3867889438082888,
+      "edge_corr": -0.017144640787759756
+    },
+    "learned_ssim_ci95": [
+      0.24438919505454818,
+      0.25218260716016744
+    ],
+    "oracle_ssim_ci95": [
+      0.22915422982026498,
+      0.24007955862437066
+    ],
+    "adv_weight": 0.0,
+    "learned_edge_corr_ci95": [
+      0.2584704491258822,
+      0.2686601292244785
+    ],
+    "train_frames": 1893,
+    "test_frames": 300,
+    "epochs": 30,
+    "device": "cuda"
+  },
+  "E5": {
+    "replacement_attack": {
+      "psnr": 11.502167149761693,
+      "ssim": 0.22813220332393996,
+      "edge_corr": 0.006101517912613751
+    },
+    "learned_attack": {
+      "psnr": 10.214538346359017,
+      "ssim": 0.327194797830795,
+      "edge_corr": -0.0012575298553387081
+    },
+    "no_ciphertext_prior": {
+      "psnr": 7.68991173570743,
+      "ssim": 0.25297550468462754,
+      "edge_corr": -0.018123553107482576
+    },
+    "flat_true_mean_colour": {
+      "psnr": 12.905632472019688,
+      "ssim": 0.4798778252109299,
+      "edge_corr": 0.0
+    },
+    "prior_with_true_frame_stats": {
+      "psnr": 9.620024255248046,
+      "ssim": 0.2346542291466173,
+      "edge_corr": -0.015633028967920203
+    },
+    "prior_with_revealed_frame_stats": {
+      "psnr": 11.290756657435383,
+      "ssim": 0.3867737369316387,
+      "edge_corr": -0.01713903221162763
+    },
+    "learned_ssim_ci95": [
+      0.3208930143558768,
+      0.33299998656356317
+    ],
+    "oracle_ssim_ci95": [
+      0.22915422982026498,
+      0.24007955862437066
+    ],
+    "adv_weight": 0.0,
+    "learned_edge_corr_ci95": [
+      -0.006218329207888324,
+      0.003753099190594599
+    ],
+    "train_frames": 1893,
+    "test_frames": 300,
+    "epochs": 30,
+    "device": "cuda"
+  }
+}
