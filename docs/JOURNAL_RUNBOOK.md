@@ -63,6 +63,12 @@ Step-by-step version, with start-up, keys, clock sync and saving the results: `d
 | X22, X25 | Several cameras and rekey under load, board as sender | `multi_camera.py` / `rekey_load.py --external-sender <BOARD IP>` |
 | X23 | Wi-Fi link | the same scenarios with the receiver on Wi-Fi; record the RSSI |
 
+## 2b. 4th semester: X31–X36, Raspberry Pi 5, Kaggle in parallel
+
+X31 E5 order statistics, X32 side channel on the board, X33 network sweep, X34 receiver capacity, X35 24 h soak,
+X36 authenticated capture time and event markers, and the optional measured power (X1): commands, who runs
+what (laptop, board, Pi 5, three Kaggle accounts) and how to save the results are in `docs/JOURNAL_SEMESTER.md`.
+
 ## 3. Paper phase
 
 1. Copy each finished `sim_out/<exp>/` into `results/<board|hardware|security|simulation>/`, and name the run in that folder's README.

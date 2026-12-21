@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "experiment": "X32 side channel",
+  "board": false,
+  "bitfile": null,
+  "contract": 3,
+  "lanes": 2,
+  "size": "352x288",
+  "frames_per_test": 400,
+  "tests": [
+   "key",
+   "content",
+   "mode"
+  ],
+  "mode": 2,
+  "source": "/kaggle/working/data/xiph/foreman_cif.mp4",
+  "seed": 1,
+  "fabric_hz": null,
+  "seconds": 1208.8,
+  "note": "classes drawn at random per frame; analyse with experiments/side_channel.py",
+  "source_csv": "sim_out/semester/side_channel_mock/capture.csv"
+ },
+ "threshold": 4.5,
+ "rows": [
+  {
+   "test": "content",
+   "measure": "scan_bytes",
+   "n_fixed": 214,
+   "n_random": 186,
+   "mean_fixed": 16401.33,
+   "mean_random": 17189.34,
+   "t": -22.04,
+   "constant": false,
+   "leaks": true
+  },
+  {
+   "test": "content",
+   "measure": "wall_us",
+   "n_fixed": 214,
+   "n_random": 186,
+   "mean_fixed": 1013739.8,
+   "mean_random": 1022936.31,
+   "t": -7.42,
+   "constant": false,
+   "leaks": true
+  },
+  {
+   "test": "key",
+   "measure": "scan_bytes",
+   "n_fixed": 187,
+   "n_random": 213,
+   "mean_fixed": 16401.89,
+   "mean_random": 16401.62,
+   "t": 0.6,
+   "constant": false,
+   "leaks": false
+  },
+  {
+   "test": "key",
+   "measure": "wall_us",
+   "n_fixed": 187,
+   "n_random": 213,
+   "mean_fixed": 1012434.03,
+   "mean_random": 1012792.7,
+   "t": -0.28,
+   "constant": false,
+   "leaks": false
+  },
+  {
+   "test": "mode",
+   "measure": "scan_bytes",
+   "n_fixed": 194,
+   "n_random": 206,
+   "mean_fixed": 16411.0,
+   "mean_random": 16401.63,
+   "t": 28.13,
+   "constant": false,
+   "leaks": true
+  },
+  {
+   "test": "mode",
+   "measure": "wall_us",
+   "n_fixed": 194,
+   "n_random": 206,
+   "mean_fixed": 962852.25,
+   "mean_random": 1014310.77,
+   "t": -45.87,
+   "constant": false,
+   "leaks": true
+  }
+ ]
+}

@@ -1,0 +1,992 @@
+{
+  "windows": 57,
+  "episodes": [],
+  "frames": {
+    "ok": 137,
+    "late": 1
+  },
+  "latency_ms_median": 16,
+  "latency_ms_p95": 370,
+  "mean_cost": 0.135,
+  "mean_cost_calm": 0.135,
+  "mean_enc_fraction": 0.1341,
+  "mean_leakage_under_attack": 0.0,
+  "mean_time_to_mitigate_s": null,
+  "mitigated_episodes": "0/0",
+  "false_alarm_windows": 0,
+  "calm_windows": 57,
+  "timeline": [
+    {
+      "t": 3.82,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 5.02,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 6.07,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 6.72,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 7.74,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 9.04,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 9.71,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 10.91,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 11.78,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 12.7,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 13.93,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 14.77,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 15.71,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 16.95,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 17.72,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 19.0,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 20.09,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 20.77,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 21.82,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 23.08,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 23.86,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 25.01,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 25.83,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 26.78,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 27.72,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 28.89,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 30.05,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 30.92,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 31.82,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 32.91,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 33.79,
+      "mode": "E2",
+      "threat": 0.25,
+      "counts": {
+        "ok": 2,
+        "lost": 1,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 34.89,
+      "mode": "E2",
+      "threat": 0.25,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 35.7,
+      "mode": "E2",
+      "threat": 0.25,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 37.18,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 3,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 38.05,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 1,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 1,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 38.88,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 39.84,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 40.84,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 41.74,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 42.69,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 44.05,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 44.85,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 45.75,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 47.09,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 47.84,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 49.13,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 3,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 50.0,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 1,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 1,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 50.98,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 51.84,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 53.19,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 3,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 53.96,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 1,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 55.11,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 1,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 56.01,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 56.94,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 57.71,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 58.78,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 2,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    },
+    {
+      "t": 59.7,
+      "mode": "E2",
+      "threat": 0.0,
+      "counts": {
+        "ok": 3,
+        "lost": 0,
+        "tag_fail": 0,
+        "replay": 0,
+        "malformed": 0,
+        "stale_epoch": 0,
+        "junk": 0,
+        "fb_ok": 2,
+        "fb_forged": 0,
+        "fb_replay": 0
+      }
+    }
+  ],
+  "attacks": [],
+  "scenario": "calm",
+  "policy": "threshold"
+}

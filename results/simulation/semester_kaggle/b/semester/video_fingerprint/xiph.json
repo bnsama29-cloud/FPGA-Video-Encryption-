@@ -1,0 +1,62 @@
+{
+ "meta": {
+  "sources": [
+   "akiyo_cif",
+   "foreman_cif",
+   "news_cif",
+   "hall_monitor_cif",
+   "mobile_cif",
+   "mother_daughter_cif"
+  ],
+  "frames": 300,
+  "stride": 1,
+  "size": "352x288",
+  "queries": 300,
+  "chance": 0.167,
+  "attack": "max Pearson correlation over library videos and offsets (Schuster et al. style, frame sizes instead of bursts); attacker library encoded with a different key"
+ },
+ "results": {
+  "E2": {
+   "overhead": 0.0,
+   "W5": 0.6,
+   "W10": 1.0,
+   "W30": 1.0,
+   "W100": 1.0
+  },
+  "E5": {
+   "overhead": 0.0836,
+   "W5": 0.497,
+   "W10": 1.0,
+   "W30": 1.0,
+   "W100": 1.0
+  },
+  "pad-1KB": {
+   "overhead": 0.0306,
+   "W5": 0.213,
+   "W10": 0.253,
+   "W30": 0.473,
+   "W100": 0.807
+  },
+  "pad-runmax": {
+   "overhead": 0.0254,
+   "W5": 0.217,
+   "W10": 0.29,
+   "W30": 0.437,
+   "W100": 0.627
+  },
+  "pad-win": {
+   "overhead": 0.0232,
+   "W5": 0.213,
+   "W10": 0.307,
+   "W30": 0.51,
+   "W100": 0.98
+  },
+  "pad-const": {
+   "overhead": 0.0729,
+   "W5": 0.187,
+   "W10": 0.18,
+   "W30": 0.183,
+   "W100": 0.133
+  }
+ }
+}

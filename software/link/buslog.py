@@ -47,6 +47,12 @@ class BusLogger:
             return [e for e in self.events if (kind is None or e["kind"] == kind)
                     and (src is None or e["src"] == src)]
 
+    def drain(self):
+        """Take every event logged so far and forget it (long runs: experiments/soak.py keeps memory flat)."""
+        with self.lock:
+            ev, self.events = self.events, []
+        return ev
+
     def close(self):
         self.running = False
         self.thread.join(timeout=1)

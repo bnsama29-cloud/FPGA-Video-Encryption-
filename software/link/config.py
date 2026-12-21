@@ -55,12 +55,17 @@ DEFAULTS = {
         "policy": "threshold",   # fixed | threshold | bandit
         "preview_every": 1,      # send a preview to the dashboard every N frames
         "loop": True,            # loop video files
+        "timemark": False,       # add the authenticated capture time + event markers (software/link/timemark.py)
+        "clock": "free",         # how this node's clock is set: free | ntp | ptp | gps (carried in the mark)
+        "timemark_repeat": 50,   # an event marker rides on every frame until the receiver's authenticated
+                                 # feedback shows a frame that carried it arrived, at most this many frames
     },
     "receiver": {
         "heartbeat_s": 0.5,      # authenticated heartbeat period
         "alert_min_gap_s": 0.2,  # rate limit for immediate alerts
         "max_epoch_jump": 4,     # how far the receiver ratchets forward on its own
         "preview_every": 1,
+        "timemark": "check",     # off | check (verify a time mark when present) | require (reject frames without)
     },
     "channel": {
         "loss": 0.0,             # benign random packet loss (0..1) per fragment

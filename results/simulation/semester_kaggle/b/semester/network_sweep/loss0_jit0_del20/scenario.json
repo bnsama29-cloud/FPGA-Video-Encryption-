@@ -1,0 +1,41 @@
+{
+ "name": "network_sweep",
+ "end_s": 150.0,
+ "steps": [
+  {
+   "at": 0.5,
+   "impair": {
+    "loss": 0.0,
+    "delay_ms": 20.0,
+    "jitter_ms": 0.0,
+    "reorder": 0.0
+   }
+  },
+  {
+   "at": 20,
+   "attack": "bitflip",
+   "duration": 6
+  },
+  {
+   "at": 45,
+   "attack": "splice",
+   "duration": 6
+  },
+  {
+   "at": 70,
+   "attack": "replay",
+   "duration": 6
+  },
+  {
+   "at": 95,
+   "attack": "downgrade",
+   "duration": 6
+  },
+  {
+   "at": 120,
+   "attack": "inject",
+   "duration": 6
+  }
+ ],
+ "about": "benign loss 0.0, jitter 0.0 ms, delay 20.0 ms, reorder 0.0; one attack of each kind 25 s apart"
+}

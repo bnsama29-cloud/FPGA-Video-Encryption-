@@ -74,6 +74,11 @@ def board_rows(sim=SIM):
             rows.append((d.name, "done", f"{verdict}, {len(r.get('speed', []))} timing rows"))
         elif arm.exists():
             rows.append((d.name, "done", "ARM baseline"))
+        elif (d / "capture_meta.json").exists():                  # side_channel_capture.py (X32)
+            m = json.loads((d / "capture_meta.json").read_text())
+            rows.append((d.name, "done", f"side-channel traces, {m.get('frames_per_test')} frames per test"))
+        elif (d / "phases.json").exists():                        # power_load.py (X1)
+            rows.append((d.name, "done", "power phases (cut the meter log with meter_import.py)"))
         elif prog.exists():
             r = json.loads(prog.read_text())
             ok = sum(x["bit_exact"] for x in r["rows"])

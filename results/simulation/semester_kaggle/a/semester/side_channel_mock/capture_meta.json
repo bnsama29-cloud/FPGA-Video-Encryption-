@@ -1,0 +1,20 @@
+{
+ "experiment": "X32 side channel",
+ "board": false,
+ "bitfile": null,
+ "contract": 3,
+ "lanes": 2,
+ "size": "352x288",
+ "frames_per_test": 400,
+ "tests": [
+  "key",
+  "content",
+  "mode"
+ ],
+ "mode": 2,
+ "source": "/kaggle/working/data/xiph/foreman_cif.mp4",
+ "seed": 1,
+ "fabric_hz": null,
+ "seconds": 1208.8,
+ "note": "classes drawn at random per frame; analyse with experiments/side_channel.py"
+}

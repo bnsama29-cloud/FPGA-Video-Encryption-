@@ -20,7 +20,7 @@ import time
 from model.container import parse_jpeg
 from .fastrx import receive_frame, verify_frame   # software/model/jpeg.py results, heavy work in C (tests/test_fastrx.py)
 
-from . import config, keys, wire
+from . import config, keys, timemark, wire
 from .feedback import FeedbackWriter, ReplayWindow
 
 
@@ -38,6 +38,7 @@ class Receiver:
         self.rasm = wire.Reassembler(timeout=1.0)
         self.base = None
         self.seen_bases = set()
+        self.marker_seen = {}             # session base -> sequence numbers of time-mark markers shown
         self.ratchet = keys.Ratchet(self.master, 0)
         self.last_ctr = 0
         self.window = ReplayWindow(64)   # which recent counters were already accepted
@@ -67,6 +68,9 @@ class Receiver:
             self.rejected_since_good += n
 
     def handle_frame(self, jpeg, t_ms):
+        n_bytes, mark = len(jpeg), None
+        if self.r.get("timemark", "check") != "off":
+            jpeg, mark = timemark.split(jpeg)            # the frame's own bytes, and the time mark if any
         try:
             sec = parse_jpeg(jpeg).secure()
         except ValueError:
@@ -132,6 +136,16 @@ class Receiver:
             self._alert(kind.replace("_", "-"))
             self.bus.event("frame", verdict=r.reason, ctr=ctr, epoch=epoch)
             return
+        tm = None
+        if mark is not None or self.r.get("timemark") == "require":
+            # the frame is authentic; its time mark must be too (bound to this frame's tag and counter)
+            tm = timemark.verify(mark, key, sid, ctr, sec[4]) if mark is not None else None
+            if tm is None:
+                self._count("tag_fail")
+                self._alert("tag-fail", why="timemark")
+                self.bus.event("frame", verdict="tag-mismatch", ctr=ctr, epoch=epoch,
+                               why="time mark missing" if mark is None else "time mark")
+                return
         # authentic frame: adopt a new sender session / epoch if needed
         if base != self.base:
             if self.base is not None:
@@ -161,8 +175,21 @@ class Receiver:
         self.latency.append(lat)
         if ctr % self.r["preview_every"] == 0:
             self.bus.preview("receiver", r.plain_jpeg)
+        extra = {}
+        if tm is not None:
+            d = timemark.describe(tm)
+            extra = dict(capture_us=d["capture_us"], clock=d["clock"], markers=d["markers"],
+                         capture_latency_ms=round(time.time() * 1e3 - d["capture_us"] / 1e3, 2))
+            recent = self.marker_seen.setdefault(base, [])
+            for mk in d["markers"]:
+                if mk["seq"] in recent:                                      # a repeat of a marker already shown
+                    continue
+                recent.append(mk["seq"])
+                del recent[:-128]
+                self.bus.event("marker", ctr=ctr, capture_us=d["capture_us"], marker=mk["kind"], value=mk["value"],
+                               seq=mk["seq"], time_us=mk["time_us"])
         self.bus.event("frame", verdict="ok", ctr=ctr, epoch=epoch, mode=r.mode, latency_ms=lat,
-                       bytes=len(jpeg))
+                       bytes=n_bytes, **extra)
 
     def heartbeat(self):
         junk = self.rasm.junk - getattr(self, "_junk_seen", 0)     # datagrams that were not ours

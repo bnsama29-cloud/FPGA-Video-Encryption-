@@ -32,4 +32,15 @@ Journal-version experiments (plan and commands: `docs/JOURNAL_RUNBOOK.md`; refer
 | `rekey_load.py` (`scenarios/rekey_load.json`) | X25: rekeys while the video runs, with and without loss |
 | `benchmark_suite.py` | X19: now also the EtC (Kurihara 2015) and Tang (1996) schemes |
 
+4th-semester journal experiments (where and who runs them: `docs/JOURNAL_SEMESTER.md`):
+
+| Script | Result |
+|---|---|
+| `e5_order_stats.py` | X31: E5 segment order: position uniformity (chi-square), fixed points, frame-to-frame and key sensitivity, log2(n!) |
+| `side_channel.py` | X32: fixed-vs-random Welch t (TVLA) of the board's cycles, stalls, size and wall time (traces from `system.board.side_channel_capture`) |
+| `network_sweep.py` | X33: loss x jitter grid with five attacks per level: false alarms, reaction, frames ok; simulation, board, Pi 5 attacker or real Wi-Fi/netem |
+| `receiver_capacity.py` | X34: verify + decrypt + decode per frame and cameras per receiver (laptop, Pi 5, Kaggle) |
+| `soak.py` | X35: long run (24 h) with rekeys and attacks, one row per minute, constant memory; summary of drift |
+| `timemark_test.py` (`scenarios/timemark.json`) | X36: authenticated capture time and event markers: tamper matrix, bytes and time per frame, live timeline |
+
 Which folder of `results/` holds each result: `README.md` in the repository root, "Reproducing the results".
